@@ -1,6 +1,6 @@
 /* Сгенерировано scripts/nhtsa_fetch.py — не редактировать вручную. */
 window.NHTSA = {
- "generated": "2026-11-22",
+ "generated": "2026-12-01",
  "source": "NHTSA (api.nhtsa.gov)",
  "models": {
   "ram-1500": {
@@ -17,36 +17,36 @@ window.NHTSA = {
     "RAM 1500 QUAD CAB"
    ],
    "complaints": {
-    "total": 2123,
+    "total": 2145,
     "byYear": {
-     "2021": 694,
-     "2022": 646,
-     "2023": 211,
-     "2024": 79,
-     "2025": 382,
-     "2026": 110,
+     "2021": 699,
+     "2022": 648,
+     "2023": 215,
+     "2024": 83,
+     "2025": 387,
+     "2026": 112,
      "2027": 1
     },
     "byComponent": [
      [
       "ELECTRICAL SYSTEM",
-      765
+      776
      ],
      [
       "ENGINE",
-      701
+      702
      ],
      [
       "POWER TRAIN",
-      323
+      326
      ],
      [
       "UNKNOWN OR OTHER",
-      321
+      323
      ],
      [
       "SERVICE BRAKES",
-      210
+      212
      ],
      [
       "FORWARD COLLISION AVOIDANCE",
@@ -54,11 +54,11 @@ window.NHTSA = {
      ],
      [
       "FUEL/PROPULSION SYSTEM",
-      173
+      175
      ],
      [
       "STEERING",
-      143
+      144
      ],
      [
       "EXTERIOR LIGHTING",
@@ -66,18 +66,18 @@ window.NHTSA = {
      ],
      [
       "VEHICLE SPEED CONTROL",
-      76
+      77
      ],
      [
       "STRUCTURE",
-      75
+      77
      ],
      [
       "VISIBILITY/WIPER",
-      69
+      70
      ]
     ],
-    "crashes": 81,
+    "crashes": 82,
     "fires": 18,
     "injuries": 47,
     "deaths": 2
@@ -541,31 +541,31 @@ window.NHTSA = {
     "F-150 SUPER CREW HEV"
    ],
    "complaints": {
-    "total": 3085,
+    "total": 3101,
     "byYear": {
-     "2021": 1332,
-     "2022": 830,
+     "2021": 1338,
+     "2022": 834,
      "2023": 529,
-     "2024": 239,
-     "2025": 131,
-     "2026": 24
+     "2024": 241,
+     "2025": 133,
+     "2026": 26
     },
     "byComponent": [
      [
       "POWER TRAIN",
-      1015
+      1020
      ],
      [
       "ELECTRICAL SYSTEM",
-      581
+      585
      ],
      [
       "UNKNOWN OR OTHER",
-      396
+      397
      ],
      [
       "EXTERIOR LIGHTING",
-      292
+      294
      ],
      [
       "ENGINE",
@@ -573,7 +573,7 @@ window.NHTSA = {
      ],
      [
       "SERVICE BRAKES",
-      199
+      203
      ],
      [
       "FORWARD COLLISION AVOIDANCE",
@@ -581,7 +581,7 @@ window.NHTSA = {
      ],
      [
       "FUEL/PROPULSION SYSTEM",
-      147
+      148
      ],
      [
       "VISIBILITY/WIPER",
@@ -597,10 +597,10 @@ window.NHTSA = {
      ],
      [
       "STRUCTURE",
-      102
+      103
      ]
     ],
-    "crashes": 93,
+    "crashes": 94,
     "fires": 30,
     "injuries": 80,
     "deaths": 1
@@ -1371,39 +1371,39 @@ window.NHTSA = {
     "SILVERADO 1500"
    ],
    "complaints": {
-    "total": 2528,
+    "total": 2555,
     "byYear": {
-     "2021": 866,
-     "2022": 672,
-     "2023": 406,
-     "2024": 328,
-     "2025": 119,
-     "2026": 137
+     "2021": 870,
+     "2022": 675,
+     "2023": 410,
+     "2024": 334,
+     "2025": 120,
+     "2026": 146
     },
     "byComponent": [
      [
       "ENGINE",
-      1120
+      1132
      ],
      [
       "POWER TRAIN",
-      704
+      713
      ],
      [
       "ELECTRICAL SYSTEM",
-      427
+      431
      ],
      [
       "UNKNOWN OR OTHER",
-      241
+      248
      ],
      [
       "FUEL/PROPULSION SYSTEM",
-      146
+      147
      ],
      [
       "SERVICE BRAKES",
-      139
+      141
      ],
      [
       "ENGINE AND ENGINE COOLING",
@@ -1411,19 +1411,19 @@ window.NHTSA = {
      ],
      [
       "FORWARD COLLISION AVOIDANCE",
-      96
+      98
      ],
      [
       "STEERING",
       88
      ],
      [
-      "STRUCTURE",
+      "VEHICLE SPEED CONTROL",
       62
      ],
      [
-      "VEHICLE SPEED CONTROL",
-      60
+      "STRUCTURE",
+      62
      ],
      [
       "LATCHES/LOCKS/LINKAGES",
@@ -1431,7 +1431,7 @@ window.NHTSA = {
      ]
     ],
     "crashes": 52,
-    "fires": 31,
+    "fires": 32,
     "injuries": 49,
     "deaths": 0
    },
@@ -1613,55 +1613,55 @@ window.NHTSA = {
     "SIERRA 1500"
    ],
    "complaints": {
-    "total": 2359,
+    "total": 2390,
     "byYear": {
-     "2021": 611,
-     "2022": 616,
-     "2023": 522,
-     "2024": 386,
-     "2025": 132,
-     "2026": 92
+     "2021": 618,
+     "2022": 623,
+     "2023": 526,
+     "2024": 389,
+     "2025": 135,
+     "2026": 99
     },
     "byComponent": [
      [
       "ENGINE",
-      1117
+      1133
      ],
      [
       "POWER TRAIN",
-      485
+      489
      ],
      [
       "ELECTRICAL SYSTEM",
-      312
+      313
      ],
      [
       "STRUCTURE",
-      257
+      263
      ],
      [
       "UNKNOWN OR OTHER",
-      236
+      242
      ],
      [
       "FUEL/PROPULSION SYSTEM",
-      149
+      150
      ],
      [
       "ENGINE AND ENGINE COOLING",
-      141
+      142
      ],
      [
       "SERVICE BRAKES",
-      88
+      91
      ],
      [
       "STEERING",
-      72
+      74
      ],
      [
       "FORWARD COLLISION AVOIDANCE",
-      72
+      73
      ],
      [
       "VEHICLE SPEED CONTROL",
