@@ -1,0 +1,217 @@
+/* Выпуск идёт в обычном потоке сразу за письмом. */
+#issue,#colophon{
+ --coal:#101110;--signal:#ff955b;--muted:#c1c0b9;--ease:cubic-bezier(.18,.7,.17,1);
+ background:var(--coal);color:var(--warm);line-height:1.4;overflow-anchor:none;
+}
+#issue{outline:0;scroll-margin-top:var(--head)}
+#issue :is(p,h2,h3),#colophon :is(p,h2){margin:0;max-width:none}
+#issue :is(img,video,svg,picture),#colophon :is(img,picture,svg){display:block}
+#issue :is(img,video),#colophon img{width:100%;height:100%;object-fit:cover}
+#issue :is(a,button),#colophon a{scroll-margin-top:calc(var(--head) + 10px);touch-action:manipulation}
+#issue :is(a,button):focus-visible,#colophon a:focus-visible{outline:2px solid #ffc180;outline-offset:4px}
+#issue .mast,#issue .folio,#issue .more,#issue .open-duel{display:flex;align-items:center}
+#issue .tag,#issue .folio,#colophon h2{
+ font:600 clamp(11px,.86vw,17px)/1.35 'Helvetica Neue',Arial,sans-serif;
+ letter-spacing:.13em;text-transform:uppercase;
+}
+#issue .tag,#issue .folio b,#colophon h2{color:var(--signal)}
+#issue .mast{
+ margin-inline:var(--pad);justify-content:space-between;border-top:1px solid var(--rule);
+ position:relative;padding-top:clamp(14px,2.4svh,36px);
+}
+#issue .folio{gap:1em;font-variant-numeric:tabular-nums}
+#issue .folio i{display:block;width:2.8em;height:1px;background:currentColor;opacity:.68}
+#issue .more{min-height:44px;gap:12px;font-size:clamp(15px,1.14vw,22px);letter-spacing:-.018em;font-weight:600}
+#issue .arr{width:1.24em;height:1.24em;color:var(--signal);transition:transform .38s var(--ease)}
+#issue a:is(:hover,:focus-visible) .arr{transform:translate(2px,-2px)}
+#issue .open-duel{
+ gap:1.35em;position:relative;min-height:49px;padding:9px 0;border-bottom:1px solid #fcfcf072;
+ font-size:clamp(17px,1.3vw,24px);font-weight:620;letter-spacing:-.026em;
+}
+#issue .open-duel:after{
+ content:"";position:absolute;bottom:-1px;left:0;right:0;height:1px;
+ background:var(--signal);transform-origin:left;transform:scaleX(0);transition:transform .44s var(--ease);
+}
+#issue a:is(:hover,:focus-visible) .open-duel:after{transform:scaleX(1)}
+
+/* Один плеер на обе машины. При смене фрагмента кадр остаётся на месте. */
+#issue .listen{
+ --player:clamp(338px,32.2vw,735px);
+ min-height:clamp(650px,calc(100svh - var(--head)),72vw);
+ position:relative;isolation:isolate;display:flex;flex-direction:column;
+}
+#issue .screen,#issue .still,#issue .screen:after,#issue .still video{position:absolute;inset:0}
+#issue .screen{z-index:-1;overflow:hidden}
+#issue .still{left:14%;width:95%;opacity:0;transition:opacity .6s var(--ease)}
+#issue .still picture{width:100%;height:100%}
+#issue .still:not([aria-hidden]){opacity:1}
+#issue .still video{opacity:0;transition:opacity .42s}
+#issue .still video.on{opacity:1}
+#issue .still img,#issue .still video{object-position:55% 48%}
+@media(min-width:761px){
+ #issue .still[data-car=trx] :is(img,video){mask-image:linear-gradient(90deg,transparent,black 14%)}
+ #issue .still[data-car=ford]{
+  top:50%;transform:translateY(-50%);left:36%;width:74%;height:min(100%,42vw);
+  mask-image:linear-gradient(transparent,black 19% 71%,transparent),linear-gradient(90deg,transparent,black 15%);
+  mask-composite:intersect;
+ }
+ #issue .still[data-car=ford] :is(img,video){object-position:0% 48%}
+}
+#issue .screen:after{
+ content:"";background:linear-gradient(90deg,var(--coal) 8%,#101110f0 21%,#1011109c 38%,transparent 60%),
+ linear-gradient(180deg,var(--coal),#10111033 20%,transparent 43%,#10111020 66%,var(--coal));
+}
+#issue .sound-copy{margin-block:auto;padding:clamp(42px,6svh,98px) var(--pad);width:55%}
+#issue .sound-copy h2{font:400 clamp(68px,7vw,149px)/.97 Georgia,serif;letter-spacing:-.075em;margin:.2em 0 .23em -.025em;white-space:nowrap}
+#issue .sound-copy h2 i{color:var(--signal)}
+#issue :is(.tracks,.engine-modes,.note){width:var(--player)}
+#issue .track{
+ display:flex;align-items:center;border-top:1px solid #ffffff57;width:100%;text-align:left;
+ gap:clamp(13px,1.35vw,30px);padding:clamp(14px,2.25svh,34px) 0;--fill:0%;
+}
+#issue .track:last-child{border-bottom:1px solid #ffffff57}
+#issue .switch{
+ flex:none;width:clamp(46px,4.2vw,80px);aspect-ratio:1;display:grid;place-items:center;
+ border:1px solid #fff9;color:var(--warm);border-radius:50%;
+ transition:background .26s,color .26s,border-color .26s,transform .26s;
+}
+#issue .switch svg{width:45%;height:45%}
+#issue .track[aria-pressed=false] .switch path+path,#issue .track[aria-pressed=true] .switch path:first-child{display:none}
+#issue .track[aria-pressed=true] .switch{background:var(--signal);border-color:var(--signal);color:var(--coal)}
+#issue .track:active .switch{transform:scale(.95)}
+#issue .car strong{font-size:clamp(21px,1.9vw,40px);line-height:1.15;font-weight:640;letter-spacing:-.04em;white-space:nowrap}
+#issue .car small{display:block;color:#dad8d0;font-size:clamp(14px,1vw,20px);margin-top:4px;white-space:nowrap}
+#issue .wave{width:41%;min-width:0;margin-left:auto;position:relative;color:#fff9}
+#issue .wave svg{width:100%;height:clamp(32px,3vw,60px)}
+#issue .wave svg+svg{position:absolute;inset:0;color:var(--signal);clip-path:inset(0 calc(100% - var(--fill)) 0 0)}
+#issue .note{margin:15px 0 clamp(10px,2.2svh,50px);color:#c6c6bf;font-size:clamp(14px,1vw,20px);line-height:1.4;min-height:4.2em}
+#issue .soundLink{display:block;width:fit-content}
+
+/* Другие материалы номера. */
+#issue .reads{margin-inline:var(--pad);padding-bottom:clamp(22px,3vw,64px)}
+#issue .read{
+ display:flex;align-items:center;gap:3vw;position:relative;
+ padding:clamp(20px,2vw,48px) 0;border-top:1px solid var(--rule);
+}
+#issue .photo{overflow:hidden;background:#181916;width:clamp(148px,16vw,426px);aspect-ratio:1.95}
+#issue .photo img{transition:scale .9s var(--ease)}
+#issue .read:last-child img{object-position:center 88%}
+#issue .blurb{flex:1;transition:transform .34s var(--ease)}
+#issue .blurb h3{
+ margin:10px 0 7px;font:650 clamp(26px,2.7vw,63px)/1.1 'Helvetica Neue',Arial,sans-serif;
+ letter-spacing:-.047em;transition:color .3s;
+}
+#issue .ask{color:var(--muted);font-size:clamp(16px,1.23vw,26px);font-weight:430;line-height:1.38;letter-spacing:-.018em}
+#issue .read .arr{width:1.6em;height:auto}
+#issue .read:is(:hover,:focus-visible) h3,#issue .more:hover,#colophon a:is(:hover,:focus-visible){color:var(--signal)}
+@media(hover:hover){
+ #issue .track:hover .switch{border-color:var(--signal);color:var(--signal)}
+ #issue .track[aria-pressed=true]:hover .switch{color:var(--coal)}
+ #issue .read:hover img{scale:1.035}
+ #issue .read:hover .blurb{transform:translateY(-2px)}
+}
+
+/* Последний кадр выпуска и навигация. */
+#colophon .last-frame{
+ position:relative;isolation:isolate;overflow:hidden;min-height:clamp(255px,31vw,780px);
+ display:flex;align-items:center;padding:4vw var(--pad) 1vw;
+}
+#colophon picture,#colophon .last-frame:after{position:absolute;inset:0;z-index:-1}
+#colophon picture{left:21%;width:87%}
+#colophon img{object-position:50% 71%}
+#colophon .last-frame:after{
+ content:"";background:linear-gradient(90deg,var(--coal) 22%,#101110dd 35%,transparent 62%),
+ linear-gradient(var(--coal),transparent 34%,transparent 64%,var(--coal));
+}
+#colophon strong{
+ display:block;margin-left:-.046em;letter-spacing:-.076em;text-transform:uppercase;
+ font:900 8.85vw/1 'Helvetica Neue',Arial,sans-serif;
+}
+#colophon p{font-size:clamp(15px,1.36vw,34px);letter-spacing:-.022em;line-height:1.35}
+#colophon .imprint p{margin-top:1vw}
+#colophon nav{
+ display:grid;align-items:start;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(142px,.6fr);
+ gap:26px;margin:0 var(--pad);border-top:1px solid var(--rule);
+ padding:clamp(32px,3.4vw,74px) 0 max(42px,4.2vw,env(safe-area-inset-bottom));
+}
+#colophon nav div{display:flex;flex-direction:column;align-items:start}
+#colophon nav h2{margin-bottom:1em}
+#colophon nav a{
+ display:inline-flex;align-items:center;min-height:44px;gap:.65em;line-height:1.26;
+ font-size:clamp(16px,1.3vw,27px);letter-spacing:-.021em;transition:color .28s;
+}
+#colophon nav span,#colophon nav svg{color:var(--signal);transition:transform .32s var(--ease)}
+#colophon nav a:hover span{transform:translate(2px,-2px)}
+#colophon nav .up{font-weight:600;gap:.7em}
+#colophon .up svg{height:1.15em;width:auto}
+#colophon .up:hover svg{transform:translateY(-5px)}
+@media(min-width:761px) and (max-aspect-ratio:5/4){
+ #issue .listen{min-height:min(88vw,880px)}
+ #issue .sound-copy h2{font-size:6.8vw}
+ #issue .still[data-car=trx]{
+  top:50%;transform:translateY(-50%);width:91%;height:51vw;left:19%;
+  mask-image:linear-gradient(transparent,#000 20% 77%,transparent);
+ }
+ #issue .still[data-car=ford]{left:41%;width:69%;height:39vw}
+ #issue .screen:after{background:linear-gradient(90deg,var(--coal) 18%,#101110ca 33%,transparent 62%)}
+}
+@media(max-width:1050px){
+ #issue .listen{--player:max(288px,35.5vw)}
+ #issue .track{gap:13px}
+ #issue .sound-copy{width:60%}
+ #issue .engine-modes{gap:10px}
+ #colophon nav{gap:16px}
+}
+@media(max-width:760px){
+ #issue .listen{--player:100%;min-height:unset;display:block}
+ #issue .mast{padding-block:10px 12px}
+ #issue .folio{font-size:10.5px;gap:.72em;letter-spacing:.09em}
+ #issue .folio i{width:2em}
+ #issue .more{font-size:14px;gap:6px}
+ #issue .arr{width:18px;height:18px}
+ #issue .screen{position:relative;height:clamp(225px,69vw,405px)}
+ #issue .still{inset:0;width:100%}
+ #issue .still[data-car=ford] :is(img,video){object-position:12% 50%}
+ #issue .screen:after{background:linear-gradient(var(--coal),transparent 23%,transparent 61%,var(--coal))}
+ #issue .sound-copy{width:auto;margin-top:-39px;padding:0 var(--pad)}
+ #issue .sound-copy .tag{text-shadow:0 1px 5px #111}
+ #issue .sound-copy h2{font-size:clamp(42px,12vw,72px);margin:9px 0 .23em}
+ #issue .car strong{font-size:21px}
+ #issue .note{margin-bottom:8px}
+ #issue .reads{padding-top:38px}
+ #issue .read{gap:4vw;align-items:start}
+ #issue .read .arr{position:absolute;right:0;width:18px;top:20px}
+ #issue .blurb h3{font-size:clamp(22px,5vw,34px);margin:7px 0}
+ #issue .photo{width:26%;aspect-ratio:.92}
+ #issue .ask{font-size:15px}
+ #colophon nav{grid-template-columns:1fr 1fr;gap:22px 4vw}
+ #colophon nav a{font-size:clamp(14px,3.95vw,17px)}
+}
+@media(max-width:620px){
+ #colophon .last-frame{min-height:92vw;align-items:end;padding-bottom:8vw}
+ #colophon picture{inset:0 0 auto;height:69vw;width:100%}
+ #colophon .last-frame:after{background:linear-gradient(var(--coal),transparent 27% 46%,var(--coal) 74%)}
+ #colophon strong{font-size:16.6vw}
+ #colophon .imprint p{font-size:clamp(14px,3.93vw,20px);margin-top:2vw}
+}
+@media(max-width:365px){
+ #issue .more{font-size:13px}
+ #issue .folio{font-size:10px}
+ #issue .wave{width:35%}
+ #issue .track{gap:10px}
+ #issue .photo{width:24%}
+}
+/* Дорога медленно приближается вместе с прокруткой. Подписи не двигаются. */
+@supports (animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference){
+  #colophon picture{
+   animation:approach-road linear both;
+   animation-timeline:view();
+   animation-range:entry 0% entry 100%;
+  }
+  @keyframes approach-road{from{transform:scale(1.06)}to{transform:scale(1)}}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #issue *,#issue *:after,#colophon *{transition:none!important}
+}

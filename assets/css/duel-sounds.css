@@ -1,0 +1,12 @@
+/* Один и тот же переключатель в дуэли и журнале. */
+.engine-modes{display:flex;justify-content:space-between;align-items:center;color:#fff8ed;gap:clamp(16px,2.25vw,52px);position:relative}
+.engine-modes button{position:relative;min-height:46px;display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;padding:0;background:none;border:0;letter-spacing:-.015em;font:600 clamp(15px,1.22vw,23px)/1.16 'Helvetica Neue',Arial,sans-serif;color:inherit;text-shadow:0 1px 10px #090a0c99;transition:color .23s ease,transform .23s ease}
+.engine-modes button:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:currentColor;transform:scaleX(0);transition:transform .34s cubic-bezier(.16,.7,.23,1)}
+.engine-modes button[aria-pressed=true]{color:#ffab73}
+.engine-modes button[aria-pressed=true]:after{transform:scaleX(1)}
+.engine-modes button:active{transform:scale(.97)}
+.engine-modes button:focus-visible{outline:2px solid #ffab73;outline-offset:2px}
+@media(hover:hover){.engine-modes button:hover{color:#ffbe94;transform:translateY(-1px)}}
+@media(max-width:810px){.engine-modes{gap:14px}.engine-modes button{font-size:15px}}
+@media(max-width:360px){.engine-modes button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.engine-modes button,.engine-modes button:after{transition:none;transform:none}.engine-modes button[aria-pressed=false]:after{visibility:hidden}}

@@ -1,6 +1,6 @@
 /* Сгенерировано scripts/nhtsa_fetch.py — не редактировать вручную. */
 window.NHTSA = {
- "generated": "2026-12-01",
+ "generated": "2026-12-19",
  "source": "NHTSA (api.nhtsa.gov)",
  "models": {
   "ram-1500": {
@@ -11,78 +11,90 @@ window.NHTSA = {
    "nhtsaNames": [
     "1500",
     "1500 CREW CAB",
+    "1500 CREW CAB TRX",
     "1500 QUAD CAB",
     "RAM 1500 CREW CAB",
     "RAM 1500 CREW CAB RHO",
+    "RAM 1500 CREW CAB TRX",
     "RAM 1500 QUAD CAB"
    ],
    "complaints": {
-    "total": 2145,
+    "total": 2199,
     "byYear": {
-     "2021": 699,
-     "2022": 648,
-     "2023": 215,
-     "2024": 83,
-     "2025": 387,
-     "2026": 112,
+     "2021": 706,
+     "2022": 661,
+     "2023": 220,
+     "2024": 88,
+     "2025": 397,
+     "2026": 126,
      "2027": 1
     },
     "byComponent": [
      [
       "ELECTRICAL SYSTEM",
-      776
+      799
      ],
      [
       "ENGINE",
-      702
+      716
      ],
      [
       "POWER TRAIN",
-      326
+      334
      ],
      [
       "UNKNOWN OR OTHER",
-      323
+      328
      ],
      [
       "SERVICE BRAKES",
-      212
+      222
      ],
      [
       "FORWARD COLLISION AVOIDANCE",
-      196
+      200
      ],
      [
       "FUEL/PROPULSION SYSTEM",
-      175
+      179
      ],
      [
       "STEERING",
-      144
+      149
      ],
      [
       "EXTERIOR LIGHTING",
-      116
-     ],
-     [
-      "VEHICLE SPEED CONTROL",
-      77
+      117
      ],
      [
       "STRUCTURE",
-      77
+      80
+     ],
+     [
+      "VEHICLE SPEED CONTROL",
+      80
      ],
      [
       "VISIBILITY/WIPER",
-      70
+      72
      ]
     ],
-    "crashes": 82,
-    "fires": 18,
-    "injuries": 47,
+    "crashes": 86,
+    "fires": 20,
+    "injuries": 49,
     "deaths": 2
    },
    "recalls": [
+    {
+     "id": "26V807000",
+     "date": "10/12/2026",
+     "component": "ELECTRONIC STABILITY CONTROL (ESC)",
+     "parkIt": false,
+     "parkOutSide": false,
+     "years": [
+      2025
+     ]
+    },
     {
      "id": "26V623000",
      "date": "29/09/2026",
@@ -457,9 +469,11 @@ window.NHTSA = {
    "nhtsaNames": [
     "1500 (только жалобы, где в тексте есть «TRX»)",
     "1500 CREW CAB (только жалобы, где в тексте есть «TRX»)",
+    "1500 CREW CAB TRX (только жалобы, где в тексте есть «TRX»)",
     "1500 QUAD CAB (только жалобы, где в тексте есть «TRX»)",
     "RAM 1500 CREW CAB (только жалобы, где в тексте есть «TRX»)",
     "RAM 1500 CREW CAB RHO (только жалобы, где в тексте есть «TRX»)",
+    "RAM 1500 CREW CAB TRX (только жалобы, где в тексте есть «TRX»)",
     "RAM 1500 QUAD CAB (только жалобы, где в тексте есть «TRX»)"
    ],
    "complaints": {
@@ -492,15 +506,15 @@ window.NHTSA = {
       4
      ],
      [
-      "ENGINE",
-      2
-     ],
-     [
       "AIR BAGS",
       2
      ],
      [
       "BACK OVER PREVENTION",
+      2
+     ],
+     [
+      "ENGINE",
       2
      ],
      [
@@ -537,55 +551,57 @@ window.NHTSA = {
     "F-150 (SUPER CREW) HEV",
     "F-150 REGULAR CAB",
     "F-150 SUPER CAB",
+    "F-150 SUPER CAB DIESEL",
     "F-150 SUPER CREW",
+    "F-150 SUPER CREW DIESEL",
     "F-150 SUPER CREW HEV"
    ],
    "complaints": {
-    "total": 3101,
+    "total": 3135,
     "byYear": {
-     "2021": 1338,
-     "2022": 834,
-     "2023": 529,
-     "2024": 241,
-     "2025": 133,
-     "2026": 26
+     "2021": 1351,
+     "2022": 842,
+     "2023": 533,
+     "2024": 243,
+     "2025": 136,
+     "2026": 30
     },
     "byComponent": [
      [
       "POWER TRAIN",
-      1020
+      1029
      ],
      [
       "ELECTRICAL SYSTEM",
-      585
+      595
      ],
      [
       "UNKNOWN OR OTHER",
-      397
+      400
      ],
      [
       "EXTERIOR LIGHTING",
-      294
+      297
      ],
      [
       "ENGINE",
-      247
+      249
      ],
      [
       "SERVICE BRAKES",
-      203
+      207
      ],
      [
       "FORWARD COLLISION AVOIDANCE",
-      172
+      174
      ],
      [
       "FUEL/PROPULSION SYSTEM",
-      148
+      149
      ],
      [
       "VISIBILITY/WIPER",
-      129
+      130
      ],
      [
       "VISIBILITY",
@@ -597,10 +613,10 @@ window.NHTSA = {
      ],
      [
       "STRUCTURE",
-      103
+      104
      ]
     ],
-    "crashes": 94,
+    "crashes": 95,
     "fires": 30,
     "injuries": 80,
     "deaths": 1
@@ -1281,14 +1297,16 @@ window.NHTSA = {
     "F-150 (SUPER CREW) HEV (только жалобы, где в тексте есть «RAPTOR»)",
     "F-150 REGULAR CAB (только жалобы, где в тексте есть «RAPTOR»)",
     "F-150 SUPER CAB (только жалобы, где в тексте есть «RAPTOR»)",
+    "F-150 SUPER CAB DIESEL (только жалобы, где в тексте есть «RAPTOR»)",
     "F-150 SUPER CREW (только жалобы, где в тексте есть «RAPTOR»)",
+    "F-150 SUPER CREW DIESEL (только жалобы, где в тексте есть «RAPTOR»)",
     "F-150 SUPER CREW HEV (только жалобы, где в тексте есть «RAPTOR»)"
    ],
    "complaints": {
-    "total": 17,
+    "total": 18,
     "byYear": {
      "2021": 2,
-     "2022": 5,
+     "2022": 6,
      "2023": 2,
      "2024": 5,
      "2025": 1,
@@ -1297,26 +1315,22 @@ window.NHTSA = {
     "byComponent": [
      [
       "ELECTRICAL SYSTEM",
-      7
-     ],
-     [
-      "UNKNOWN OR OTHER",
-      3
+      8
      ],
      [
       "EQUIPMENT",
       3
      ],
      [
-      "ENGINE",
-      2
-     ],
-     [
       "FORWARD COLLISION AVOIDANCE",
-      2
+      3
      ],
      [
-      "STEERING",
+      "UNKNOWN OR OTHER",
+      3
+     ],
+     [
+      "ENGINE",
       2
      ],
      [
@@ -1328,6 +1342,10 @@ window.NHTSA = {
       2
      ],
      [
+      "STEERING",
+      2
+     ],
+     [
       "FUEL/PROPULSION SYSTEM",
       1
      ],
@@ -1336,11 +1354,11 @@ window.NHTSA = {
       1
      ],
      [
-      "VEHICLE SPEED CONTROL",
+      "POWER TRAIN",
       1
      ],
      [
-      "POWER TRAIN",
+      "STRUCTURE",
       1
      ]
     ],
@@ -1371,68 +1389,68 @@ window.NHTSA = {
     "SILVERADO 1500"
    ],
    "complaints": {
-    "total": 2555,
+    "total": 2621,
     "byYear": {
-     "2021": 870,
-     "2022": 675,
-     "2023": 410,
-     "2024": 334,
-     "2025": 120,
-     "2026": 146
+     "2021": 886,
+     "2022": 687,
+     "2023": 422,
+     "2024": 344,
+     "2025": 123,
+     "2026": 159
     },
     "byComponent": [
      [
       "ENGINE",
-      1132
+      1165
      ],
      [
       "POWER TRAIN",
-      713
+      731
      ],
      [
       "ELECTRICAL SYSTEM",
-      431
+      442
      ],
      [
       "UNKNOWN OR OTHER",
-      248
+      252
      ],
      [
       "FUEL/PROPULSION SYSTEM",
-      147
+      154
      ],
      [
       "SERVICE BRAKES",
-      141
+      143
      ],
      [
       "ENGINE AND ENGINE COOLING",
-      134
+      136
      ],
      [
       "FORWARD COLLISION AVOIDANCE",
-      98
+      103
      ],
      [
       "STEERING",
-      88
-     ],
-     [
-      "VEHICLE SPEED CONTROL",
-      62
+      92
      ],
      [
       "STRUCTURE",
-      62
+      63
      ],
      [
-      "LATCHES/LOCKS/LINKAGES",
+      "VEHICLE SPEED CONTROL",
+      63
+     ],
+     [
+      "BACK OVER PREVENTION",
       35
      ]
     ],
-    "crashes": 52,
-    "fires": 32,
-    "injuries": 49,
+    "crashes": 53,
+    "fires": 33,
+    "injuries": 50,
     "deaths": 0
    },
    "recalls": [
@@ -1613,63 +1631,63 @@ window.NHTSA = {
     "SIERRA 1500"
    ],
    "complaints": {
-    "total": 2390,
+    "total": 2468,
     "byYear": {
-     "2021": 618,
-     "2022": 623,
-     "2023": 526,
-     "2024": 389,
-     "2025": 135,
-     "2026": 99
+     "2021": 629,
+     "2022": 641,
+     "2023": 546,
+     "2024": 400,
+     "2025": 139,
+     "2026": 113
     },
     "byComponent": [
      [
       "ENGINE",
-      1133
+      1161
      ],
      [
       "POWER TRAIN",
-      489
+      511
      ],
      [
       "ELECTRICAL SYSTEM",
-      313
+      322
      ],
      [
       "STRUCTURE",
-      263
+      280
      ],
      [
       "UNKNOWN OR OTHER",
-      242
+      253
      ],
      [
       "FUEL/PROPULSION SYSTEM",
-      150
+      154
      ],
      [
       "ENGINE AND ENGINE COOLING",
-      142
+      145
      ],
      [
       "SERVICE BRAKES",
-      91
-     ],
-     [
-      "STEERING",
-      74
+      94
      ],
      [
       "FORWARD COLLISION AVOIDANCE",
-      73
+      78
+     ],
+     [
+      "STEERING",
+      75
      ],
      [
       "VEHICLE SPEED CONTROL",
-      47
+      49
      ],
      [
       "LANE DEPARTURE",
-      34
+      36
      ]
     ],
     "crashes": 30,

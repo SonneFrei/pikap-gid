@@ -1,0 +1,68 @@
+/* Общая навигация в обзорах, журнале и инструментах */
+.pt-head{width:100%;position:relative;z-index:12;color:#fff9ef;padding:0;margin:0;background:#0d1012;font:600 clamp(15px,1.11vw,20px)/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.025em}
+.limited .pt-head,.family .pt-head{position:absolute;inset:0 0 auto;background:transparent}
+.pt-head.pt-open{background:#0d1012}
+.pt-row{display:flex;align-items:center;justify-content:space-between;width:91%;height:clamp(72px,9.5svh,100px);gap:18px;margin:auto;border-bottom:1px solid #ffffff40}
+.pt-head a,.pt-head button,.pt-return,#back{display:inline-flex;align-items:center;min-height:44px;padding:0;border:none;background:none;color:inherit;text-decoration:none;cursor:pointer;gap:.5em;letter-spacing:inherit;line-height:1.25;transition:color .2s}
+.pt-head button{display:none;font:inherit}
+.pt-head .pt-skip{position:absolute;top:0;left:5%;transform:translateY(-130%);padding:0 15px;background:#fff;color:#191919;z-index:15}
+.pt-skip:focus{transform:none}
+.pt-head :focus-visible,.pt-return:focus-visible{outline:3px solid #ff905a;outline-offset:3px}
+.pt-head .pt-brand{gap:12px;font-size:18px;letter-spacing:-.045em;text-transform:uppercase}
+.pt-brand span{display:grid;place-items:center;background:#ff793a;color:#171919;height:42px;width:42px;border-radius:4px;font:700 31px/1 Arial}
+.pt-head nav{height:100%;display:flex;gap:clamp(18px,2.5vw,52px)}
+.pt-head nav a{height:100%;position:relative}
+.pt-head nav a::after{content:"";height:2px;position:absolute;inset:auto 0 -1px;background:#ff854e;transform:scaleX(0);transition:transform .22s}
+.pt-head nav a:is([aria-current],:hover)::after{transform:scaleX(1)}
+.pt-head i{font:400 1.4em/1 Arial;color:#ff905a;transition:transform .2s}
+.pt-head a:hover i{transform:translate(2px,-2px)}
+.pt-head a:not(.pt-skip):hover,.pt-head button:hover,.pt-return,#back{color:#ff905a}
+.pt-return,#back{font-size:16px;font-weight:600;margin-top:16px;margin-right:22px}
+.pt-return:hover,#back:hover{color:#fff9ef}
+.pt-head a:active,.pt-head button:active{opacity:.75}
+.reference{--maxw:1280px;--font-body:"Helvetica Neue",Arial,sans-serif;--font-head:var(--font-body);--bg:#0d1012;--bg-2:#101416;--card:#161a1d;--card-2:#1d2327;--line:#ffffff2e;--muted:#c4c9cd;--dim:#acb3ba;--text:#fff9ef;--accent:#ff854e;--accent-2:#ff995f;--radius:5px;--radius-sm:3px}
+.reference .wrap{width:91%;padding-inline:0}
+.reference h1,.reference h2,.reference h3{letter-spacing:-.043em}
+.reference h1{font-size:clamp(38px,4.55vw,82px);line-height:1.04}
+.reference .page-head{padding-block:clamp(34px,5vw,80px) 34px}
+.reference .page-head p{max-width:70ch;line-height:1.55}
+.reference :is(a,button,select,input):focus-visible{outline:2px solid #ff905a;outline-offset:3px}
+.reference :is(.chip,.btn,.rubric,button,select){min-height:44px}
+.reference .model-card{scroll-margin-top:22px}
+.reference .model-card:target{border-color:#ff905a}
+.reference .model-card:target h3{color:#ff905a}
+.reference .pt-return+.page-head{padding-top:22px}
+.reference :is(.spec,.field,.model-card,.card,.panel,.rubric,.article-card){min-width:0;overflow-wrap:anywhere}
+.reference .model-card .engines li span:first-child{min-width:0}
+.reference #trims{scroll-margin:22px}
+.reference #back-family{margin:0 0 14px}
+.reference .site-footer{margin-top:70px}
+.import-page{background:#0d1012}
+.import-page #back{margin-bottom:0}
+@media(max-width:960px){
+ .pt-head nav{gap:16px}
+ .pt-head .pt-brand b{display:none}
+ .pt-row{gap:12px}
+}
+@media(max-width:810px){
+ .pt-head .pt-row{height:66px;gap:20px}
+ .pt-brand span{width:39px;height:39px;font-size:28px}
+ .pt-head .pt-brand b{display:block}
+ .pt-head .pt-action{margin-left:auto}
+ .pt-head button{display:flex;min-width:46px;justify-content:end}
+ .pt-head nav{display:none;position:absolute;inset:100% 0 auto;background:#0d1012;height:auto;padding:10px 4.5vw 22px;max-height:calc(100svh - 66px);overflow:auto;box-shadow:0 28px 30px #0004}
+ .pt-open nav{display:block}
+ .pt-head nav a{height:auto;min-height:54px;font-size:20px;display:flex;border-bottom:1px solid #ffffff22}
+ .pt-head nav a[aria-current]{color:#ff905a}
+ .pt-head nav a::after{display:none}
+ .reference :is(.page-head p,.prose p){font-size:16px}
+}
+@media(max-width:545px){
+ .pt-head .pt-brand b{display:none}
+ .pt-head .pt-row{gap:14px}
+ .pt-head{font-size:14px}
+ .reference .model-card{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){.pt-head *{transition:none!important}}
+small.supplier-note{display:block;margin-top:.7em;font-size:clamp(13px,1vw,16px);font-weight:400;line-height:1.4;letter-spacing:normal;color:inherit;text-wrap:pretty}
+#estimate .invoice .supplier-note{margin-top:0;color:#524e47}
