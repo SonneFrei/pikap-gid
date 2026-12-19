@@ -45,10 +45,11 @@
   const films = all('[data-film]').map(section => {
     const video = one('video', section);
     const control = one('.run', section);
-    const scene = {section, video, control, inView:false, requested:false, disabled:false};
+    const scene = {section, video, control, inView:false, requested:false, disabled:false, loading:false, queued:false, reflect};
     function reflect() {
-      control.classList.toggle('live', !video.paused);
-      control.setAttribute('aria-label', (video.paused ? 'Смотреть видео ' : 'Приостановить видео ') +
+      const waiting = scene.loading && scene.queued;
+      control.classList.toggle('live', !video.paused || waiting);
+      control.setAttribute('aria-label', (waiting ? 'Отменить запуск видео ' : video.paused ? 'Смотреть видео ' : 'Приостановить видео ') +
         (section.id === 'top' ? 'TRX SRT' : 'Bloodshot'));
     }
     video.onplaying = () => { video.classList.add('ready'); reflect(); };
@@ -64,7 +65,7 @@
       if (line) line.hidden = true;
     };
     control.onclick = () => {
-      const start = video.paused;
+      const start = video.paused && !(scene.loading && scene.queued);
       scene.requested = start;
       scene.inView = true;
       manualPause = !start;
@@ -79,12 +80,29 @@
       const {video} = scene;
       const allowAuto = !manualPause && !reduced.matches && !navigator.connection?.saveData;
       if (dialog.open || document.hidden || !scene.inView || scene.disabled || (!allowAuto && !scene.requested)) {
+        scene.queued = false;
+        if (scene.loading) scene.reflect();
         video.pause();
         continue;
       }
       if (!video.hasAttribute('src')) {
+        scene.queued = true;
+        if (scene.loading) { scene.reflect(); continue; }
         const size = matchMedia('(max-aspect-ratio:4/5)').matches ? '-small' : '';
-        video.src = 'media/trx/' + video.dataset.file + size + '.mp4';
+        const file = 'media/trx/' + video.dataset.file + size;
+        if (window.poltonnyCover?.compact(one('.cinema img',scene.section))) {
+          scene.loading = true;
+          scene.reflect();
+          scene.control.setAttribute('aria-busy','true');
+          window.poltonnyCover.prepare(video,file + '-light.mp4').then(() => {
+            scene.loading = false;
+            scene.reflect();
+            scene.control.removeAttribute('aria-busy');
+            playInView();
+          });
+          continue;
+        }
+        video.src = file + '.mp4';
       }
       if (video.paused) {
         video.muted = true;

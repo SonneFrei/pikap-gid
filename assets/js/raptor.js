@@ -47,10 +47,10 @@
  const canAuto=()=>!motion.matches&&!navigator.connection?.saveData
  function film(section,isCover){
    const video=one('video',section),key=one('.film-key',section)
-   let active=isCover?canAuto():true,auto=canAuto(),visible=false
+   let active=isCover?canAuto():true,auto=canAuto(),visible=false,loading=false
    const label=key.getAttribute('aria-label')
    function paint(){
-     const running=active&&!video.paused
+     const running=active&&(!video.paused||(loading&&auto&&visible&&!document.hidden))
      const state=running?'running':!active?'idle':video.ended?'ended':video.currentTime?'paused':'idle'
      key.dataset.state=state
      const title={running:'Пауза',paused:'Продолжить',idle:'Видео',ended:'Повторить'}[state]
@@ -79,8 +79,23 @@
      setTimeout(()=>{status.textContent=''},3500)
    }
    function sync(){
-     if(!active||!visible||document.hidden||!auto){video.pause();return}
-     if(!video.getAttribute('src'))video.src=isCover&&matchMedia('(max-width:760px)').matches?'media/raptor/silver-lake-mobile.mp4':video.dataset.file
+     if(!active||!visible||document.hidden||!auto){video.pause();if(loading)paint();return}
+     if(loading){paint();return}
+     if(!video.getAttribute('src')){
+       if(isCover&&window.poltonnyCover?.compact(one('.dustshot img',section))){
+         loading=true
+         paint()
+         key.setAttribute('aria-busy','true')
+         window.poltonnyCover.prepare(video,'media/raptor/silver-lake-light.mp4').then(()=>{
+           loading=false
+           paint()
+           key.removeAttribute('aria-busy')
+           sync()
+         })
+         return
+       }
+       video.src=isCover&&matchMedia('(max-width:760px)').matches?'media/raptor/silver-lake-mobile.mp4':video.dataset.file
+     }
      video.muted=true
      video.play().catch(e=>{
        if(e.name==='AbortError')return
@@ -90,7 +105,7 @@
    }
    key.onclick=()=>{
      if(!active){showMovie(true);video.currentTime=0;auto=true}
-     else auto=video.paused
+     else auto=loading?!auto:video.paused
      if(video.ended)video.currentTime=0
      visible=true;sync();paint()
    }

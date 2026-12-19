@@ -55,7 +55,15 @@ function quote(c,s){
 
 const [stage,jump,road,split,handle,play,inside,sound,menu,links] =
  ['stage','jump','road','split','handle','play','inside','sound','menu','links'].map(id=>document.getElementById(id));
-const videoSuffix=location.protocol!=='file:'&&matchMedia('(max-width:760px)').matches?'-mobile':'';
+// Один вариант на оба ракурса, даже если связь изменится в середине проезда.
+let filmSize;
+function coverSize(){
+ if(filmSize===undefined){
+  const mobile=location.protocol!=='file:'&&matchMedia('(max-width:760px)').matches;
+  filmSize=window.poltonnyCover?.compact(jump)?'-light':mobile?'-mobile':'';
+ }
+ return filmSize;
+}
 const film=document.getElementById('cabin-film');
 let ready=false;
 function setFraming(){
@@ -86,11 +94,19 @@ film.onerror=()=>{ready=false;film.hidden=true};
 function prepareCabin(){
  if(film.getAttribute('src'))return;
  film.preload='auto';
- film.src='media/season/cabin'+videoSuffix+'.mp4';
+ const url='media/season/cabin'+coverSize()+'.mp4';
+ if(filmSize==='-light'){window.poltonnyCover.prepare(film,url);return}
+ film.src=url;
  film.load();
 }
+function prepareWebRoad(){
+ if(road.getAttribute('src'))return;
+ const url='media/season/road'+coverSize()+'.mp4';
+ if(filmSize==='-light')return window.poltonnyCover.prepare(road,url);
+ road.src=url;
+}
 function prepareRoad(){
- if(!road.getAttribute('src'))road.src='media/season/road'+videoSuffix+'.mp4';
+ return prepareWebRoad();
 }
 road.addEventListener('playing',()=>{road.hidden=false;syncFilms()});
 road.addEventListener('pause',()=>film.pause());
@@ -142,12 +158,27 @@ function poster(){
  play.textContent='Повторить ↻';
 }
 let startTicket=0;
+function waitingForRoad(waiting){
+ if(waiting){
+  play.setAttribute('aria-busy','true');
+  play.setAttribute('aria-label','Идёт загрузка. Отменить запуск');
+  play.textContent='Загрузка ×';
+ }else if(play.hasAttribute('aria-busy')){
+  play.removeAttribute('aria-busy');
+  play.removeAttribute('aria-label');
+  play.textContent='Проезд ▷';
+ }
+}
 async function run(){
  clearTimeout(timer);
  const attempt=++startTicket;
  try{
   const pending=prepareRoad();
-  if(pending)await pending;
+  if(pending){
+   if(filmSize==='-light')waitingForRoad(true);
+   await pending;
+   waitingForRoad(false);
+  }
   if(startTicket!==attempt||parked||document.hidden)return;
   if(road.ended)road.currentTime=0;
   await road.play();
@@ -159,6 +190,7 @@ road.onended=poster;
 road.onerror=()=>{poster();play.textContent='Видео недоступно';sound.hidden=true;play.disabled=true};
 play.onclick=()=>{
  clearTimeout(timer);
+ if(play.hasAttribute('aria-busy')){startTicket++;waitingForRoad(false);return}
  if(!road.paused){film.pause();road.pause();return}
  if(enabled)context.resume();
  run();
@@ -225,7 +257,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){clearTimeout(timer);road.pause();mute()}
 });
-reduced.onchange=()=>{if(reduced.matches){clearTimeout(timer);road.pause();poster();road.currentTime=0;cabin(cabinOpen)}};
+reduced.onchange=()=>{if(reduced.matches){clearTimeout(timer);startTicket++;waitingForRoad(false);road.pause();poster();road.currentTime=0;cabin(cabinOpen)}};
 
 const homeSections=['#cost','#models','#story','#issue'];
 if(!reduced.matches&&!navigator.connection?.saveData&&!document.hidden&&!homeSections.includes(location.hash))timer=setTimeout(run,1150);
