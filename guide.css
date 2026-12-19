@@ -51,6 +51,10 @@ main article h3{font-size:clamp(26px,2.5vw,56px);letter-spacing:-.042em;line-hei
 .decision p,.reads p{margin-top:.7em;max-width:64ch;font-size:clamp(16px,1.24vw,26px)}
 .primary{background:#ff854e;color:#100f0d;min-height:60px;padding:1.1em 1.6em;gap:2.3em;font-weight:650;flex-shrink:0}
 .primary:hover{background:#ffab7f}
+.estimate-links{display:grid;flex:none;gap:6px;max-width:100%}
+.estimate-links a+a{display:flex;align-items:center;min-height:44px;justify-content:center;font-size:clamp(15px,1.1vw,21px);text-decoration:underline;text-underline-offset:4px}
+.estimate-links a+a:hover{color:var(--tone)}
+@media(max-width:760px){.estimate-links{width:100%}}
 .journal{padding-bottom:5vw}
 .reads{margin-top:4.5vw}
 .reads a{display:grid;grid-template-columns:23% 1fr auto;padding-block:2.75vw;border-block-start:1px solid var(--sep);align-items:baseline}

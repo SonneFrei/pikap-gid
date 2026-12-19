@@ -147,13 +147,18 @@
 
  const estimate=one('.estimate');
  if(estimate){
-  const inputs=all('.package input',estimate);
+  const inputs=all('.package input',estimate),importLink=one('#ram-import');
   const other=Number(one('#gmc-total').dataset.price);
   const fixed=all('[data-fixed]').reduce((sum,cell)=>sum+Number(cell.dataset.fixed),0);
   const sum=items=>items.reduce((total,input)=>total+Number(input.value),0);
   const reset=one('[data-preset="all"]'),tour=one('[data-preset="tour"]');
   function bill(){
    const selected=inputs.filter(i=>i.checked);
+   const without=inputs.filter(i=>!i.checked).map(i=>i.id).join('-');
+   const dest=new URLSearchParams({engine:'ram-1500-57',from:'options'});
+   if(without)dest.set('without',without);
+   if(importLink)importLink.href='calculator.html?'+dest;
+   try{history.replaceState({...history.state,excludedOptions:without},'')}catch{}
    const removed=sum(inputs)-sum(selected),total=fixed+sum(selected);
    one('#bill-label').textContent=removed?'После вычета':'Итого по наклейке';
    one('#total').textContent=cash(total);
@@ -163,7 +168,10 @@
    tour.disabled=selected.length===1&&selected[0].id==='level';
   }
   // Читатель мог уже снять Night Edition в сравнении. Цены из адреса не принимаем.
-  if(new URLSearchParams(location.search).get('night')==='0')one('#night',estimate).checked=false;
+  const params=new URLSearchParams(location.search);
+  const omitted=history.state?.excludedOptions??params.get('without')??(params.get('night')==='0'?'night':'');
+  const excluded=inputs.map(i=>i.id).filter(id=>omitted.split('-').includes(id));
+  if(excluded.join('-')===omitted)inputs.forEach(i=>i.checked=!excluded.includes(i.id));
   inputs.forEach(i=>{i.disabled=false;i.addEventListener('change',bill)});
   for(const button of [reset,tour])button.addEventListener('click',()=>{
    inputs.forEach(i=>i.checked=button===reset||i.id==='level');

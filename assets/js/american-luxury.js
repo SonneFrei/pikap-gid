@@ -316,13 +316,36 @@
     });
     showBlend(blend.valueAsNumber);
   }
-  const night=$('#night');
+  const night=$('#night'),miles=$('#miles');
+  const returnQuery=new URLSearchParams(location.search);
+  const savedKm=Number(history.state?.tripKm??returnQuery.get('km'));
+  const savedCycle=Number(history.state?.tripCycle??returnQuery.get('cycle'));
+  let cycle=[1,2].includes(savedCycle)?savedCycle:0;
+  if(miles&&savedKm>=100&&savedKm<=3000&&savedKm%50===0)miles.value=savedKm;
+  const imports=$$('#prices a[data-import]');
+  function linkEstimates(){
+    const km=miles?.valueAsNumber;
+    for(const link of imports){
+      const q=new URLSearchParams({engine:link.dataset.import,from:'luxury'});
+      if(night?.getAttribute('aria-checked')==='false')q.set('night','0');
+      if(km&&km!==1000)q.set('km',km);
+      if(cycle)q.set('cycle',cycle);
+      link.href='calculator.html?'+q;
+    }
+  }
+  function rememberChoices(){
+    // Save selections with this history entry, not with the next visit from the journal.
+    try{history.replaceState({...history.state,nightEdition:night?.getAttribute('aria-checked')==='true',
+      tripKm:miles?.valueAsNumber,tripCycle:cycle},'')}catch{}
+  }
+  imports.forEach(link=>link.addEventListener('click',rememberChoices));
   if(night){
     const selectOptions=$('#prices a[href="options.html#packages"]');
     function cost(on){
       // Передаём только выбор пакета. В «Опциях» своя смета из заводских строк.
       selectOptions.href=on?'options.html#packages':'options.html?night=0#packages';
       night.setAttribute('aria-checked',String(on));
+      linkEstimates();
       $('#prices').classList.toggle('plain',!on);
       $('.night').setAttribute('aria-hidden',String(!on));
       $('.shine').setAttribute('aria-hidden',String(on));
@@ -335,22 +358,18 @@
       $('#ram-price').textContent=number(ram)+'\u00a0$';
       $('#delta-price').textContent='Ram '+(delta>0?'дороже':'дешевле')+' на '+number(Math.abs(delta))+'\u00a0$';
     }
-    function remember(){
-      // Выбор относится к этому просмотру. Из оглавления всегда открывается исходная смета.
-      try{history.replaceState({...history.state,nightEdition:night.getAttribute('aria-checked')==='true'},'')}catch{}
-    }
-    night.addEventListener('click',()=>{cost(night.getAttribute('aria-checked')!=='true');remember()});
-    selectOptions.addEventListener('click',remember);
-    cost(history.state?.nightEdition!==false);
+    night.addEventListener('click',()=>{cost(night.getAttribute('aria-checked')!=='true');rememberChoices()});
+    selectOptions.addEventListener('click',rememberChoices);
+    cost(history.state?.nightEdition??(returnQuery.get('night')!=='0'));
   }
 
 
-  const miles=$('#miles');
   if(miles){
     const test = [{label:'по трассе',ram:20,gmc:19},{label:'в смешанном цикле',ram:18,gmc:16},{label:'по городу',ram:16,gmc:15}];
-    let cycle=0;
+    $$('[data-choices="cycle"] button').forEach((b,i)=>mark(b,i===cycle));
     const update=()=>{
       const km=miles.valueAsNumber;
+      linkEstimates();
       const range=(km-Number(miles.min))/(Number(miles.max)-Number(miles.min));
       miles.setAttribute('aria-valuetext',number(km)+' километров');
       miles.style.setProperty('--trip',range*100+'%');
@@ -370,12 +389,14 @@
         btn.disabled=val<Number(miles.min)||val>Number(miles.max);
       });
     };
-    options('cycle',i=>{cycle=i;update()});
+    options('cycle',i=>{cycle=i;update();rememberChoices()});
     $$('[data-change]').forEach(btn=>btn.addEventListener('click',()=>{
       miles.value=miles.valueAsNumber+Number(btn.dataset.change);
-      update();
+      update();rememberChoices();
     }));
     miles.addEventListener('input',update);
+    miles.addEventListener('change',rememberChoices);
+    window.addEventListener('pageshow',update);
     update();
   }
   const pass=$('#pass');

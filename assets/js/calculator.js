@@ -85,6 +85,35 @@ const lawLinks = [
 const params=new URLSearchParams(location.search);
 const familyTrim=window.RAM_TRIMS.find(t=>t.id===params.get('trim'));
 const origin=params.get('from');
+// A story can identify an example and selected equipment, never a purchase price.
+// Keep return links independent of the truck later selected in the calculator.
+function articleContext(){
+ const routes=new Map([
+  ['luxury',['К сравнению','american-luxury.html','#price-choice']],
+  ['options',['К опциям Ram','options.html','#option-choice']],
+  ['limited',['К обзору Limited','limited.html','#import']],
+  ['denali',['К обзору GMC','sierra-denali-ultimate.html','#cost-bill']]
+ ]);
+ if(!routes.has(origin))return null;
+ const [label,page,section]=routes.get(origin),query=new URLSearchParams();
+ const packages={level:['Limited Level A',5460],night:['Night Edition',4245],roof:['панорамную крышу',1595]};
+ let excluded=[];
+ if(origin==='luxury'){
+  if(params.get('night')==='0'){excluded=['night'];query.set('night','0')}
+  const km=Number(params.get('km')),cycle=params.get('cycle');
+  if(km>=100&&km<=3000&&km%50===0&&km!==1000)query.set('km',km);
+  if(['1','2'].includes(cycle))query.set('cycle',cycle);
+ }else if(origin==='options'){
+  const raw=params.get('without')||'',parts=raw.split('-');
+  const valid=Object.keys(packages).filter(id=>parts.includes(id));
+  if(raw&&raw===valid.join('-')){excluded=valid;query.set('without',raw)}
+ }
+ const back={textContent:'← '+label,href:page+(query.toString()?'?'+query:'')+section};
+ return {back,query,withoutNight:excluded.includes('night'),
+  removed:excluded.map(id=>packages[id][0]).join(', '),
+  discount:excluded.reduce((sum,id)=>sum+packages[id][1],0)};
+}
+const article=articleContext();
 // Восстанавливаем только известные модели и вкладки. Не принимаем URL от вызывающей страницы.
 function comparisonBack(){
  const [a,b]=['a','b'].map(k=>params.get(k));
@@ -98,7 +127,12 @@ function comparisonBack(){
  return 'compare.html?'+query+(costs?'#spec':'#reference');
 }
 const choice=familyTrim && ramChoice(familyTrim.id,params.get('bee'));
-const models=benchmark.rows.slice();
+const models=benchmark.rows.map(e=>{
+ if(e.id!=='ram-1500-57'||!article?.removed)return e;
+ // This is a what-if calculation based on one sticker, not a second VIN.
+ return {...e,trim:article.withoutNight?'Limited 4×4':'Limited Night Edition 4×4',
+   removed:article.removed,withoutNight:article.withoutNight,originalUsd:e.usd,usd:e.usd-article.discount};
+});
 // For a package quote, never carry a different VIN's price or mass into the form.
 if(origin==='packages'&&familyTrim&&!choice.bee){
  for(const e of choice.motors){
@@ -110,7 +144,7 @@ const find=id=>models.find(e=>e.id===id);
 const requested=find(params.get('engine'));
 // Old shared estimates contained amounts in the query. Read only fields with
 // identical units. Container shares no longer determine the freight price.
-const legacyLink=!!requested&&!origin&&['age','price','gvwr','slots'].some(k=>params.has(k));
+const legacyLink=!!requested&&requested.id!=='sierra-62-ultimate'&&!origin&&['age','price','gvwr','slots'].some(k=>params.has(k));
 // Один черновик на каждую версию внутри вкладки. Никаких сумм в создаваемых ссылках.
 const selectable={
  age:['lt3','eq3','3to5','5to7','gt7'],route:['ru','other'],position:['8704','8703'],utilYear:['2026','2027']
@@ -121,12 +155,12 @@ const fields=['kg','usd','freight','bank','fx','eur','cc','bed','wheel','curb','
 const isFeatured=id=>Object.entries(featured).find(([,model])=>model===id)?.[0];
 const personalOrGeneral=v=>v==='general'?'general':'self';
 const requestedMode=personalOrGeneral(params.get('mode'));
-const explicitQuote=location.hash.startsWith('#estimate?')&&requested&&isFeatured(requested.id);
+const explicitQuote=!article&&location.hash.startsWith('#estimate?')&&requested&&isFeatured(requested.id);
 const resumed=history.state?.estimateId;
 const navType=performance.getEntriesByType('navigation')[0]?.type;
 const restoring=typeof resumed==='string'&&/^[a-z0-9]+$/.test(resumed)&&['reload','back_forward'].includes(navType);
 const entry=restoring?resumed:Math.random().toString(36).slice(2);
-const last=restoring?estimateSession.read('page.'+entry):!params.has('engine')?estimateSession.read('latest'):null;
+const last=restoring?estimateSession.read('page.'+entry):!article&&!params.has('engine')?estimateSession.read('latest'):null;
 const drafts=new Map();
 if(last&&find(last.id)&&Array.isArray(last.list)){
  for(const pair of last.list){
@@ -136,7 +170,7 @@ if(last&&find(last.id)&&Array.isArray(last.list)){
  }
 }
 let version=(drafts.has(last?.id)&&find(last.id))||requested||find('srt-trx-62');
-let unknownVersion=params.has('engine')&&!requested&&!drafts.has(version.id);
+let unknownVersion=(article!==null||params.has('engine'))&&!requested&&!drafts.has(version.id);
 let persistent=estimateSession.write('available',{value:true});
 let state,calculated;
 const fromHome=origin==='home'&&requested?.id===version.id&&!explicitQuote;
@@ -196,7 +230,8 @@ function remember(){
  const copy=snapshot();
  drafts.set(version.id,copy);
  const data={list:[...drafts],id:version.id};
- persistent=estimateSession.write('page.'+entry,data)&&estimateSession.write('latest',data);
+ // Returning to a separate personal estimate must not load the article's prices.
+ persistent=estimateSession.write('page.'+entry,data)&&(article!==null||estimateSession.write('latest',data));
  if(origin==='home'&&isFeatured(version.id)){
   persistent=estimateSession.write('full.'+version.id,copy)&&persistent;
  }
@@ -222,7 +257,8 @@ function select(id){
 // only. A previous invoice, legacy container share or fragment belongs to the old vehicle.
 function vehicleAddress(viewHash){
  const query=new URLSearchParams({engine:version.id});
- if(['home','specs','compare','raptor','trx','versions','motors','packages'].includes(origin))query.set('from',origin);
+ if(article||['home','specs','compare','raptor','trx','versions','motors','packages'].includes(origin))query.set('from',origin);
+ if(article)for(const [key,value] of article.query)query.set(key,value);
  if(origin==='compare'){
   for(const key of ['a','b']){
    const value=params.get(key);
@@ -263,6 +299,7 @@ window.addEventListener('pagehide',remember);
 
 
 function back(){
+ if(article)return article.back;
  const id=version.id,hero=isFeatured(id),link={};
  if(origin==='specs'&&/^[a-z0-9-]+$/.test(version.key)&&version.key!=='invoice'){
    link.textContent='← К характеристикам';
@@ -300,6 +337,8 @@ const types={factory:'Заводская стартовая цена с дост
 
 function priceSource(){
  const e=version;
+ if(e.removed)return 'В этом примере убрали '+e.removed+'. Сумма уменьшилась на '+fmt(e.originalUsd-e.usd)+' $. Возможность заказать такой набор нужно подтвердить.';
+ if(e.id==='sierra-62-ultimate')return 'Базовая цена — 84 200 $. Цвет Titanium Rush Metallic добавил 495 $, доставка по США — ещё 2 595 $.';
  if(e.id==='ram-bee-57')return 'В каталоге Ram за Rumble Bee 5,7 просят 59 995 $ плюс 1 995 $ за выбранные опции и 2 795 $ за доставку по США. Итого 64 785 $. Эти цифры относятся к примеру Quad Cab 4×4. Для своей машины сверь счёт и табличку на двери.';
  if(e.id==='f150-30')return 'Цена с опциями на наклейке Ford для STX 2027 с VIN …D20460 — '+usd(e.usd)+'. Перед покупкой уточни полную массу.';
  const basis=e.id==='ram-1500-57'?'Заводская наклейка Limited Night Edition 2026, VIN …413179. В '+usd(e.usd)+' входят опции и доставка до дилера. Цвет машины из сметы — Forged Blue Metallic.':
@@ -313,6 +352,7 @@ function priceSource(){
 function transferNote(){
  if(legacyLink&&requested.id===version.id)return 'Старая ссылка. Перепроверь цену, массу и возраст. Доля контейнера не заменяет стоимость перевозки.';
  if(origin==='home'&&(!persistent||params.get('draft')==='off'))return 'Параметры с главной не перенесены. Проверь цену, курс и остальные поля.';
+ if(article&&persistent)return 'Ссылка сохраняет выбор машины и опций. Твои суммы останутся в этой вкладке браузера.';
  return persistent?'В этой вкладке для каждой версии сохраняется отдельная смета.':'Черновик доступен только до закрытия этой страницы.';
 }
 function isBloodshot(){
@@ -320,8 +360,9 @@ function isBloodshot(){
 }
 function summary(){
  const e=version,price=Number(state.values.usd);
+ if(e.document)return price===e.usd?'':'В смете указана своя цена покупки.';
  if(e.type==='catalog'&&price===e.usd)return 'Выбран пример из каталога Ram за '+usd(e.usd)+' с доставкой до дилера в США.';
- const sample=benchmark.quotes[e.id]?.find(q=>q.usd===price);
+ const sample=!e.removed&&benchmark.quotes[e.id]?.find(q=>q.usd===price);
  const bloodshot=isBloodshot();
  if(bloodshot)return 'В цену включены '+usd(e.usd)+' за TRX SRT с доставкой по США и '+usd(9995)+' за пакет Bloodshot Night Edition.';
  return sample?'Пример из США на '+sample.date.split('-').reverse().join('.')+'. К '+usd(sample.msrp)+' добавлены '+usd(sample.markup)+' наценки и '+usd(sample.fees)+' сборов'+(sample.savings?', вычтена скидка '+usd(-sample.savings):'')+'.':price===e.usd?(e.type==='msrp'?'Рекомендованная цена с опциями.':'Стартовая цена без дополнительных опций.'):'Своя цена покупки.';
@@ -349,6 +390,7 @@ const links=lawLinks.map(([name,url])=>`<a href="${url.replaceAll('&','&amp;')}"
 return {
  list:models,links,select,reset,write,snapshot,returnToShort,vehicleAddress,
  get current(){return version},
+ get isArticle(){return article!==null},
  get unknown(){return unknownVersion},
  get unknownText(){return params.get('engine')==='custom'?'В старой ссылке нет данных о двигателе. Выбери модель и двигатель, затем введи параметры из документов.':'Версия в ссылке не найдена. Выбери модель и двигатель.'},
  get details(){return details()},

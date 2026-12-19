@@ -591,7 +591,7 @@ function spread(c,z){
      <input type="range" min="0" max="60000" step="500" value="${state.km}" id="mileage" aria-label="Пробег за год">
     </div>
     ${adjust()}
-    <a id="extended" href="${fullCalculator(c)}">${estimateSession.read('full.'+featured[c.id])?'К сохранённой полной смете':'Все '+benchmark.rows.length+' версий и платежи'} ↗</a>
+    <a id="extended" href="${fullCalculator(c)}">${estimateSession.read('full.'+featured[c.id])?'К сохранённой полной смете':'Подробный расчёт ввоза'} ↗</a>
    </div>
   </div>
  </div>`;

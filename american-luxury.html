@@ -36,10 +36,10 @@
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <script>document.documentElement.className=location.protocol==='file:'?'m-enter-done':'m-enter';setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/css/american-luxury.css">
+<link rel="stylesheet" href="assets/css/american-luxury.css?v=5c5ec92b3e47">
 <script type="module">if(location.protocol!=='file:')import('./assets/motion/motion.js')</script>
 <script defer src="assets/js/cover-media.js"></script>
-<script defer src="assets/js/american-luxury.js?v=0011f0f97731"></script>
+<script defer src="assets/js/american-luxury.js?v=c33c4ef63ca4"></script>
 </head>
 <body class="keys" id="top">
 <a class="skip" href="#content">К сравнению</a>
@@ -306,7 +306,7 @@
     </div>
     <p class="photo-credit">Night Edition · архив Ram, 2023. В смете кузов синий, Forged Blue.</p>
    </div>
-   <div class="receipt">
+   <div class="receipt" id="price-choice">
     <p>До доплат Limited дешевле Denali Ultimate на 7 795&nbsp;$. В этих двух сметах от одного пакета зависит, какой пикап окажется дороже. В Night Edition входят тёмная решётка и чёрные 22-дюймовые колёса.</p>
     <button class="toggle js-only" role="switch" id="night" aria-checked="true"><span class="knob" aria-hidden="true"></span>Night Edition <span class="opt">4 245&nbsp;$</span></button>
     <div class="figures" aria-live="polite" aria-atomic="true">
@@ -317,6 +317,10 @@
      <strong id="delta-price">Ram дороже на 3 730&nbsp;$</strong>
     </div>
     <p class="note">Суммы с доставкой по США, без ввоза в Россию. Отключение пакета даёт расчётный пример. Доступность опций и точные цены уточняются у поставщиков.</p>
+    <div class="import-pair" role="group" aria-label="Рассчитать ввоз в Россию">
+     <a class="link" data-import="ram-1500-57" href="calculator.html?engine=ram-1500-57&amp;from=luxury" aria-label="Ввоз Ram Limited 2026, открыть расчёт">Ввоз Ram <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+     <a class="link" data-import="sierra-62-ultimate" href="calculator.html?engine=sierra-62-ultimate&amp;from=luxury" aria-label="Ввоз GMC Denali Ultimate 2026, открыть расчёт">Ввоз GMC <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
     <a class="link" href="options.html#packages">Выбрать другие опции Ram <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
    </div>
   </div>

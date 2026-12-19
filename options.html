@@ -34,9 +34,9 @@
 <link rel="icon" href="assets/brand/favicon.ico">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/css/navigation.css">
-<link rel="stylesheet" href="assets/css/issue-two.css">
+<link rel="stylesheet" href="assets/css/issue-two.css?v=983baa1d224a">
 <script defer src="assets/js/navigation.js"></script>
-<script defer src="assets/js/issue-two.js?v=c9b1a94b7410"></script>
+<script defer src="assets/js/issue-two.js?v=aeb542d9ec28"></script>
 </head>
 <body class="issue-two extras" id="top">
 <header class="pt-head"><div class="pt-row"><a href="index.html?return=1">Полтонны</a><a href="journal.html?issue=02">Выпуск 02</a><a href="catalog.html">Модели</a></div></header>
@@ -56,7 +56,7 @@
    <div>
     <p class="standfirst">Если бы завтра я заказывал Limited для дальних поездок, в первую очередь искал бы в документах одну строчку. Limited Level A.</p>
     <p>Из-за неё у этого Ram есть куда сложить грязный инструмент, чем закрыть кузов и как увидеть столбик перед бампером. При этом за массаж передних кресел, вентиляцию сзади и пневмоподвеску отдельно платить не пришлось.</p>
-    <p>Открой <a href="https://www.ramtrucks.com/hostd/windowsticker/getWindowStickerPdf.do?vin=1C6SRFHT4TN413179" target="_blank" rel="noopener noreferrer">заводскую наклейку Ram</a>. В левой колонке под Standard Equipment перечислено штатное оснащение. Ниже начинаются опции, а продолжается список в соседней колонке. У отдельных строк внутри пакета нет своей цены. Платишь за пакет целиком.</p>
+    <p>Открой <a href="documents/ram-limited-2026.pdf" target="_blank" rel="noopener noreferrer">заводскую наклейку Ram</a>. В левой колонке под Standard Equipment перечислено штатное оснащение. Ниже начинаются опции, а продолжается список в соседней колонке. У отдельных строк внутри пакета нет своей цены. Платишь за пакет целиком.</p>
    </div>
   </div>
 
@@ -66,7 +66,7 @@
      <div><div class="kicker">Три строки из наклейки</div><h2 id="bill-title">Что оставим?</h2></div>
      <p>Сравни доплаты. Вычитай из исходной суммы по одной, чтобы увидеть вклад каждой. Это арифметика по документу. Возможность заказать такую комбинацию надо проверять отдельно.</p>
     </div>
-    <div class="estimate">
+    <div class="estimate" id="option-choice">
      <div class="packages">
       <div class="package">
        <label for="level"><input id="level" type="checkbox" value="5460" checked disabled><span>Limited Level A<small>RamBox, круговой обзор, проекция</small></span><strong>5 460 $</strong></label>
@@ -90,6 +90,7 @@
        <button data-preset="all" type="button" disabled>Как в наклейке</button>
       </div>
       <p class="note" id="removed">За все три позиции 11 300 $.</p>
+      <a class="text-link" id="ram-import" href="calculator.html?engine=ram-1500-57&amp;from=options">Рассчитать ввоз Ram</a>
       <small class="supplier-note">Без ввоза в Россию. Точные цены уточняются у поставщиков.</small>
      </aside>
     </div>
@@ -122,7 +123,7 @@
      <div><h3>Откуда взялась сумма</h3>
       <p>Кроме трёх доплат выше, в цену вошли синяя краска, строка MyFlexCare Service и доставка по США. Эти суммы мы оставляем как в документе. Состав сервиса MyFlexCare уточни у продавца.</p>
       <p>Напротив мотора и выпуска в этом заказе отдельной цены нет. У другого автомобиля условия могут отличаться.</p>
-      <a class="text-link" href="https://www.ramtrucks.com/hostd/windowsticker/getWindowStickerPdf.do?vin=1C6SRFHT4TN413179" target="_blank" rel="noopener noreferrer">Ram · 1C6SRFHT4TN413179</a>
+      <a class="text-link" href="documents/ram-limited-2026.pdf" target="_blank" rel="noopener noreferrer">Ram · 1C6SRFHT4TN413179</a>
      </div>
      <div><dl class="bill">
       <div><dt>Limited Crew Cab 4×4</dt><dd data-fixed="76405">76 405 $</dd></div>
@@ -142,7 +143,7 @@
    <div>
     <div class="kicker">Для сравнения <span>GMC</span></div>
     <h2>У Sierra <em>одна доплата</em></h2>
-    <p>В <a href="https://www.freedomchevydallas.com/api/vhcliaa/inventory/28443/window-sticker?dealerCode=309275&amp;make=GMC&amp;sv=MQBHAFQAVQBVAEgARQBMAFgAVABaADEAMQA0ADIAMAA3AA%3D%3D&amp;vehicleType=N" target="_blank" rel="noopener noreferrer">наклейке Denali Ultimate</a> исходная цена 84 200 $. Прибавь 495 $ за цвет и 2 595 $ за доставку по США. Получится <strong id="gmc-total" data-price="87290">87 290 $</strong>. Люк, массаж, круговой обзор и проекция уже учтены в начальной сумме.</p>
+    <p>В <a href="documents/gmc-denali-2026.pdf" target="_blank" rel="noopener noreferrer">наклейке Denali Ultimate</a> исходная цена 84 200 $. Прибавь 495 $ за цвет и 2 595 $ за доставку по США. Получится <strong id="gmc-total" data-price="87290">87 290 $</strong>. Люк, массаж, круговой обзор и проекция уже учтены в начальной сумме.</p>
     <p>У Ram стартовая сумма ниже на 7 795 $. После доплат и доставки расклад меняется. Если вычесть из цены Ram только Night Edition, останется 86 775 $. Это на 515 $ меньше, чем за GMC.</p>
     <p>Так видно, сколько стоит именно тот облик, который зацепил тебя на фотографии. Обе суммы взяты из американских документов. Реальное предложение продавца может отличаться.</p>
     <small class="supplier-note">Точные цены уточняются у поставщиков.</small>
@@ -168,7 +169,7 @@
     <div class="footnotes">
      <div><h2>Что мы проверили</h2><p>Цены взяты из заводских документов двух машин 2026 модельного года в США. Сравнили суммы с доставкой по стране. При переключении опций меняется только арифметика Ram. Заводскую совместимость вымышленных наборов и цену выдачи в России по этим документам установить нельзя.</p><p>Сверено 19 декабря 2026 года. Заводские иллюстрации показывают модель и варианты отделки. Автомобили с указанными VIN мы не фотографировали.</p></div>
      <ul><li><a href="https://www.ramtrucks.com/hostd/windowsticker/getWindowStickerPdf.do?vin=1C6SRFHT4TN413179" target="_blank" rel="noopener noreferrer">Ram · заводская наклейка 1C6SRFHT4TN413179, PDF</a></li>
-      <li><a href="https://www.freedomchevydallas.com/api/vhcliaa/inventory/28443/window-sticker?dealerCode=309275&amp;make=GMC&amp;sv=MQBHAFQAVQBVAEgARQBMAFgAVABaADEAMQA0ADIAMAA3AA%3D%3D&amp;vehicleType=N" target="_blank" rel="noopener noreferrer">GM · наклейка 1GTUUHELXTZ114207, PDF у дилера</a></li>
+      <li><a href="documents/gmc-denali-2026.pdf" target="_blank" rel="noopener noreferrer">GM · наклейка 1GTUUHELXTZ114207, PDF</a></li>
       <li><a href="https://www.stellantisfleet.com/content/dam/fca-fleet/na/fleet/en_us/shopping-tools/brochures-literature/docs/buyers-guide/2026/26DOMMOP_FBG_Ram1500.pdf" target="_blank" rel="noopener noreferrer">Stellantis · комплектации Ram 1500 и пакеты, США, PDF</a></li>
       <li><a href="https://www.gmc.com/content/gmc/na/us/en/index/trucks/previous-year/sierra/1500/denali.html" target="_blank" rel="noopener noreferrer">GMC · Sierra 1500 Denali и Denali Ultimate 2026</a></li>
       <li><a href="https://www.gmc.com/explore-gmc/technology/super-cruise" target="_blank" rel="noopener noreferrer">GMC · где доступен Super Cruise</a></li>

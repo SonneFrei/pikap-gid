@@ -601,6 +601,11 @@ summary span:after{transform:rotate(90deg)}
 .trailer strong{color:var(--ink);font-weight:500}
 .price{background:linear-gradient(#1c1a17,#211b17 30%,#211b17 87%,#1c1b18);padding-top:clamp(38px,4vw,74px);padding-bottom:clamp(52px,6vw,96px)}
 .receipt .link{margin-top:12px}
+#price-choice{scroll-margin-top:clamp(22px,calc(50svh - 330px),12svh)}
+.import-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.1vw,40px)}
+.import-pair .link{width:100%;justify-content:space-between;color:var(--accent);min-height:48px}
+.import-pair+.link{color:var(--muted);border:0;font-size:clamp(14px,1.05vw,17px);margin-top:4px}
+.import-pair+.link:hover{color:var(--ink)}
 .plate,.disc{-webkit-user-select:none}
 .photo-credit{min-height:2lh}
 .bill-body{align-items:start}
@@ -697,7 +702,9 @@ summary span:after{transform:rotate(90deg)}
  .photo-credit{font-size:13px}
  .quote-grid{grid-template-columns:minmax(0,1fr)}
  .receipt{display:flex;flex-direction:column}
- .receipt .toggle,.receipt .figures{order:-1}
+ .receipt .toggle,.receipt .figures,.receipt .import-pair{order:-1}
+ .receipt .import-pair{margin-bottom:18px}
+ #price-choice{scroll-margin-top:16px}
  .receipt .toggle{margin-top:0}
  .receipt p+.note{margin-top:14px}
  .receipt .link{margin-top:10px}

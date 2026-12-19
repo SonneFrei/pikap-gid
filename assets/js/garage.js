@@ -5,7 +5,7 @@ const all=s=>Array.from(document.querySelectorAll(s));
 const site='',media=site+'media/';
 const cars=[
  {id:'srt-trx-62',name:'TRX SRT',make:'Ram 1500',title:'Ram 1500 TRX SRT',photo:['trx/charge.webp','trx/sand.jpg','trx/head.webp'],archive:'Серия Ram 1500 TRX SRT 2027 года.',basis:'Цена на старте заказов с доставкой до дилера в США. Опции и наценки дилера могут изменить сумму.'},
- {id:'ram-1500-57',name:'Limited Night',make:'Ram 1500',title:'Ram 1500 Limited Night Edition',photo:['season/limited.jpg','season/limited-road.jpg','season/ram-night.jpg'],archive:'Архив Ram, 2023 год. Цвет и опции машины на фото могут отличаться.',basis:'Заводская наклейка Limited Night Edition 4×4, VIN …413179. В сумму входят опции и доставка до дилера.'},
+ {id:'ram-1500-57',name:'Limited Night',make:'Ram 1500',title:'Ram 1500 Limited Night Edition',photo:['season/limited.jpg','season/limited-road.jpg','season/ram-night.jpg'],archive:'Архив Ram, 2023 год. Цвет и опции машины на фото могут отличаться.',basis:'У машины из заводского примера пакеты Night Edition и Limited Level A, панорамная крыша и цвет Forged Blue Metallic.'},
  {id:'raptor-r-52',name:'Raptor R',make:'Ford F-150',title:'Ford F-150 Raptor R',photo:['raptor/turn.webp','raptor/flight.webp','raptor/ground.webp'],archive:'Архив Ford F-150 Raptor R, 2024 год. Комплектация на фото может отличаться.',basis:'Цена с опциями по заводской наклейке Raptor R с пакетом 803A за 2026 модельный год.'},
  {id:'ram-1500-64',name:'Rumble Bee 392',make:'Ram 1500',title:'Ram 1500 Rumble Bee 392',photo:Array(3).fill('trims/rumble-bee-392.jpg'),archive:'Ram 1500 Rumble Bee 392, 2027 год.',basis:'Нет подтверждённой пары цены и полной массы. Заполни оба поля по документам конкретного пикапа.'}
 ];
@@ -22,7 +22,25 @@ const identity={
 };
 for(const e of liveEstimate.list){
  const known=cars.find(c=>c.id===e.id);
- if(known){known.e=e;continue}
+ if(known){
+  known.e=e;
+  if(e.removed){
+   known.title='Ram 1500 · '+e.trim+' · пример с вычетом опций';
+   known.basis='';
+   if(e.withoutNight){
+    known.name='Limited';
+    known.photo=Array(3).fill('family/limited-us-2026.jpg');
+    known.archive='Limited 2026. На фото показан вариант отделки без Night Edition.';
+   }
+  }
+  continue;
+ }
+ if(e.id==='sierra-62-ultimate'){
+  cars.push({e,id:e.id,name:'Denali Ultimate',make:e.line,title:e.line+' · '+e.trim,
+    secondary:'4×4',photo:['denali/coast.jpg','denali/lakeside.jpg','denali/vader.jpg'],
+    archive:'GMC Sierra 1500 Denali Ultimate. Цвет и опции на снимке могут отличаться от машины в документе.'});
+  continue;
+ }
  const [family,pic,brand]=identity[e.key];
  const bee=e.id.startsWith('ram-bee-');
  const trim=e.trim.replace(' · свой счёт','').replace(' · начало линейки','');
@@ -108,11 +126,19 @@ const toggle=()=>`<div class="toggle" role="group" aria-label="Условия в
 const compareLink=()=>`<button class="link compareLink" data-view="3">Сравнить режимы ${ico('open')}</button>`;
 const picker=()=>`<div class="modePicker">${toggle()}<div class="modeLine"><span>Разница <strong data-delta></strong></span>${compareLink()}</div></div>`;
 const stamp=()=>`<div class="stamp">США <span>${ico('arrow')}</span> Россия <i></i> ${calculationDate}</div>`;
-const carInfo=()=>liveEstimate.unknown?`<div class="modelInfo"><h1>Выбери пикап</h1></div>`:`<div class="modelInfo"><p class="make">${car.make} <i></i> ${car.e.my}</p><h1>${car.name}</h1><p class="make" data-special hidden>Bloodshot Night Edition</p><p class="motor">${car.e.name.replace('Supercharged HEMI','HEMI с компрессором').replace('Supercharged','с компрессором')}${car===cars[1]?' · Night Edition 4×4':car===cars[2]?' · 803A':car.secondary?' · '+car.secondary:''}</p></div>`;
+const carInfo=()=>liveEstimate.unknown?`<div class="modelInfo"><h1>Выбери пикап</h1></div>`:`<div class="modelInfo"><p class="make">${car.make} <i></i> ${car.e.my}</p><h1>${car.name}</h1><p class="make" data-special hidden>Bloodshot Night Edition</p><p class="motor">${car.e.name.replace('Supercharged HEMI','HEMI с компрессором').replace('Supercharged','с компрессором')}${car.e.withoutNight?' · 4×4 без Night Edition':car===cars[1]?' · Night Edition 4×4':car===cars[2]?' · 803A':car.secondary?' · '+car.secondary:''}</p></div>`;
 const photo=(n)=>`<div class="image" data-enter-media><img src="${media+car.photo[n]}" alt="${car.title}. ${car.archive}" fetchpriority="high"></div>`;
 const subtotal=()=>`<div class="subtotal"><p class="cap">Частичная смета <span data-route-mode></span></p>${value('total')}<p class="caution" data-caution></p></div>`;
 const actions=()=>`<div class="actions">${button('bill','Разобрать смету','primary','arrow')}${button('settings','Параметры','link','adjust')}</div>`;
-const numbers=()=>`<div class="fields essentials">${field('usd')}${field('freight')}${!car.e.lb?field('kg','Полная масса по документам'):''}</div>`;
+const stickerLink=()=>`<a href="${car.e.document}" target="_blank" rel="noopener noreferrer" data-sticker aria-label="Заводская наклейка ${car.e.line}, VIN ${car.e.vin}, PDF в новой вкладке">Наклейка ${car.e.line.split(' ')[0]} <span aria-hidden="true">↗</span></a>`;
+function sticker(){
+ const e=car.e;
+ if(!e.document||liveEstimate.unknown)return '';
+ const deduction=e.removed?`<span>− ${usd(e.originalUsd-e.usd)} = ${usd(e.usd)}</span>`:'';
+ const why=e.removed?`<p>В этом примере убрали ${e.removed}. Возможность заказа и полную массу нужно подтвердить.</p>`:'';
+ return `<div class="sticker">${stickerLink()} <span>${usd(e.originalUsd||e.usd)}</span> ${deduction}${why}</div>`;
+}
+const numbers=()=>`<div class="fields essentials">${field('usd')}${field('freight')}${!car.e.lb?field('kg','Полная масса по документам'):''}</div>${sticker()}`;
 const reset=()=>`<button class="reset" data-reset>${ico('reset')} Сбросить</button>`;
 const shortcuts=()=>`<div class="shortcuts">${button('market',car.e.usd?'Проверить цены':'Что заполнить','link') }${reset()}</div>`;
 function studio(){
@@ -135,6 +161,14 @@ function route(){
 }
 const originNote=()=>car.basis||liveEstimate.source;
 function vehicleNote(){
+ const e=car.e;
+ if(e.document){
+  const weight=fmt(e.lb)+' lb ('+fmt(Math.round(e.lb*.45359237))+' кг)';
+  const source=e.weightSource?
+   `Для Limited с полным приводом взяли максимальную полную массу из таблицы Ram 1500 Crew Cab.<br>4×2 — 6 900 lb · <strong>4×4 — ${weight}</strong><br>Источник — ${e.weightSource}. Сверь GVWR конкретной машины на табличке в проёме двери.`:
+   `Полная масса (GVWR) по наклейке — ${weight}.`;
+  return `<p class="muted" data-verification>${stickerLink()} · PDF<br>VIN ${e.vin} · ${usd(e.originalUsd||e.usd)} с доставкой по США.<br>${source}</p>`;
+ }
  if(car.e.id==='f150-30')return `<p class="muted" data-verification>На <a target="_blank" rel="noopener noreferrer" href="https://www.windowsticker.forddirect.com/windowsticker.pdf?vin=1FTEW2LC8VKD20460">наклейке Ford ↗</a> указано 6 700 lb (3 039 кг). В <a target="_blank" rel="noopener noreferrer" href="https://vpic.nhtsa.dot.gov/api/vehicles/decodevinvalues/1FTEW2LC8VKD20460?format=json&amp;modelyear=2027">базе NHTSA ↗</a> этому VIN соответствует класс 2F, от 7 001 до 8 000 lb. Диапазон пересекает границу 3,5 т. Сверь GVWR на двери и замени массу в параметрах.</p>`;
  if(car.e.id==='ram-bee-57')return `<p class="muted" data-verification>У версии 5,7 л в <a target="_blank" rel="noopener noreferrer" href="https://www.ramtrucks.com/ram-1500/rumble-bee/specs.html">каталоге Ram ↗</a> полная масса 6 700 lb (3 039 кг). Для 392, Track Pack и SRT нужны отдельные данные.</p>`;
  return '';
@@ -147,7 +181,7 @@ function station(){
   ['До выдачи','Впиши расходы по России. Услуги брокера, переводы и регистрацию можно добавить отдельно. Пустые поля пропустим.',field('cost4')+field('cost3'),button('extras','Все расходы в России')]
  ];
  const [title,text,inputs,extra]=chunks[stage];
- $('#station').innerHTML=`<div class="stepText"><h2>${title}</h2><p>${text}</p></div>
+ $('#station').innerHTML=`<div class="stepText"><h2>${title}</h2><p>${text}</p>${stage===0?sticker():''}</div>
  <div class="fields">${inputs}</div><div class="stepLinks">${stage===3?`<button class="primary" data-view="1">К расчёту ${ico('arrow')}</button>`:`<button class="primary" data-step>Дальше ${ico('arrow')}</button>`}${extra}</div>`;
  all('[data-stage]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stage)));
 }
@@ -178,7 +212,7 @@ function bill(){
  ${line('Пошлина','duty')}${line('НДС','vat')}${line('Таможенный сбор','clearance')}${line('Утилизационный сбор','util')}</div>
  ${line('Прочие расходы','other')}${line('Регистрация','registration')}</div>
  <p class="basis" data-basis></p>${vehicleNote()}<div data-formula></div><p class="muted" data-caution></p>
- <div class="sheetControls">${button('settings','Изменить параметры')}${button('extras','Добавить расходы')}${button('market','Сопоставить с объявлениями')}${button('rules','Как считали')}</div>`;
+ <div class="sheetControls">${button('settings','Изменить параметры')}${button('extras','Добавить расходы')}${button('market',car.e.document?'Проверить источник цены':'Сопоставить с объявлениями')}${button('rules','Как считали')}</div>`;
 }
 function settings(){
  return `<h3>${car.title} · ${car.e.my}</h3>${view===3?toggle():picker()}<div class="fields">${field('usd')}${field('freight')}${field('bank')}${field('fx')}${field('kg')}${select('age')}${select('position')}${select('route')}${select('utilYear')}</div>
@@ -196,16 +230,22 @@ function additional(){
  ${line('Дополнительные расходы','extras','major')}${button('bill','Разобрать смету')}`;
 }
 function market(){
- const e=car.e,quotes=benchmark.quotes[e.id]||[],offers=guides(e.id);
+ const e=car.e;
+ // The market sample for the factory Night Edition does not describe a custom option set.
+ const quotes=e.removed?[]:benchmark.quotes[e.id]||[],offers=e.removed?[]:guides(e.id);
+ const storage='<p class="muted">'+liveEstimate.storageNote+'</p>';
  const quote=(price,txt)=>`<button class="quote" data-price="${price}"><span>${txt}</span><strong>${usd(price)}</strong>${ico('arrow')}</button>`;
- return `<h3>${car.title} · ${e.my}</h3><p>${escapeText(originNote())}</p><p class='muted' data-provenance></p><p class='muted'>${liveEstimate.storageNote}</p>
+ return `<h3>${car.title} · ${e.my}</h3><p>${escapeText(originNote())}</p>
+ ${e.document?vehicleNote():''}<p class="muted" data-provenance></p>
+ ${e.document?'':storage}
  ${e.usd?`<p class="muted">Нажми на цену, чтобы подставить её в расчёт. Другие параметры останутся прежними.</p>
- ${quote(e.usd,e.type==='factory'?'Стартовая цена':e.type==='used'?'Архивное объявление':'Цена с опциями')}${quotes.map(q=>quote(q.usd,'Объявление · '+q.date.split('-').reverse().join('.'))).join('')}`:button('settings','Ввести по документам')}
+ ${quote(e.usd,e.removed?'После вычета опций':e.document?'По наклейке':e.type==='factory'?'Стартовая цена':e.type==='used'?'Архивное объявление':'Цена с опциями')}${quotes.map(q=>quote(q.usd,'Объявление · '+q.date.split('-').reverse().join('.'))).join('')}`:button('settings','Ввести по документам')}
  ${e.id==='ram-1500-57n'?`<p class="muted">Хочешь пример с этим мотором? У короткого Rumble Bee своя цена и масса.</p><button class="link" data-example="ram-bee-57">Открыть смету Rumble Bee 5,7 ${ico('arrow')}</button>`:''}
- ${vehicleNote()}<h3>Объявления в Москве</h3>
+ ${e.document?'':vehicleNote()}<h3>Объявления в Москве</h3>
  ${offers.length?offers.map(o=>`<div class="line"><span>${o.status} · ${o.count} предложения</span><b>${marketRange(o)}</b></div>`).join('')+`<p class="muted">Срез на ${marketDate}. Условия, комплектации и годы могут различаться. Наличие не подтверждено.</p>`:'<p class="muted">Для этой версии сопоставимых объявлений в нашей выборке нет.</p>'}
  <small class="supplier-note">${supplierNotice}</small>
- <h3>Об исходных данных</h3><p class="muted">${car.archive} Смета относится к выбранной версии. ${e.lb?'Полная масса в источнике — '+fmt(e.lb)+' lb.':''}</p>
+ <h3>Об исходных данных</h3><p class="muted">${car.archive} Смета относится к выбранной версии. ${e.lb&&!e.document?'Полная масса в источнике — '+fmt(e.lb)+' lb.':''}</p>
+ ${e.document?storage:''}
  ${button('rules','Условия расчёта')}`;
 }
 function rules(){
@@ -268,7 +308,11 @@ function update(){
  const special=$('[data-special]');
  if(special)special.hidden=!liveEstimate.bloodshot;
  if($('[data-check]'))$('[data-check]').textContent=warning||liveEstimate.classification;
- if($('[data-provenance]'))$('[data-provenance]').textContent=car.e.usd&&car.e.type!=='used'?liveEstimate.summary:'';
+ const provenance=$('[data-provenance]');
+ if(provenance){
+  provenance.textContent=car.e.usd&&car.e.type!=='used'?liveEstimate.summary:'';
+  provenance.hidden=!provenance.textContent;
+ }
  if($('[data-formula]')){
    const f=$('[data-formula]'),open=f.querySelector('details')?.open;
    f.innerHTML=warning?'':liveEstimate.details;
@@ -316,6 +360,7 @@ function render(){
  document.body.dataset.engine=liveEstimate.unknown?'':car.id;
  document.body.classList.toggle('extended',cars.indexOf(car)>3);
  document.body.classList.toggle('needs-info',!car.e.lb);
+ document.body.classList.toggle('without-night',!!car.e.withoutNight);
  $('nav').hidden=view===3;
  $('.nav .back').hidden=view!==3;
  $('.nav .back span').textContent=returnText();
@@ -331,6 +376,12 @@ function render(){
    $('.poster').append(a);
  }
  update();
+}
+function articleAddress(){
+ if(liveEstimate.isArticle&&!liveEstimate.unknown){
+  const hash=['','#result','#law'].includes(location.hash)?location.hash:routes[view];
+  liveEstimate.vehicleAddress(hash);
+ }
 }
 function choose(c){
  if(dialog.open)dialog.close();
@@ -398,13 +449,13 @@ document.addEventListener('click',e=>{
    choose(cars[(cars.indexOf(car)+Number(d.turn)+cars.length)%cars.length]);
    $('[data-turn="'+d.turn+'"]').focus({preventScroll:true});
  }
- else if(d.mode){draft.mode=d.mode;update()}
+ else if(d.mode){draft.mode=d.mode;update();articleAddress()}
  else if(d.price){
    draft.usd=d.price;
    for(const input of all('#workspace [data-k="usd"]'))input.value=display(draft.usd);
    dialog.close();update();
  }
- else if(d.reset!=null){if(liveEstimate.unknown)show('cars');else{liveEstimate.reset();setCar(car,true);render()}}
+ else if(d.reset!=null){if(liveEstimate.unknown)show('cars');else{liveEstimate.reset();setCar(car,true);render();articleAddress()}}
  else if(d.stage!=null||d.step!=null){
   stage=d.step!=null?stage+1:Number(d.stage);
   history.replaceState({...history.state,stage},'');
@@ -448,11 +499,13 @@ document.addEventListener('keydown',e=>{
 addEventListener('popstate',()=>{
  if(location.hash==='#content')return;
  switchView(hashView(),true);
- if(!liveEstimate.unknown&&new URLSearchParams(location.search).get('engine')!==car.id)liveEstimate.vehicleAddress(routes[view]);
+ if(liveEstimate.isArticle)articleAddress();
+ else if(!liveEstimate.unknown&&new URLSearchParams(location.search).get('engine')!==car.id)liveEstimate.vehicleAddress(routes[view]);
 });
 $('.skip-link').addEventListener('click',e=>{e.preventDefault();$('#content').focus();window.scrollTo(0,0)});
 dialog.addEventListener('close',()=>{if(dialog.open)return;$('#inside').replaceChildren();$('#sheetFoot').replaceChildren()});
 render();
+articleAddress();
 if(liveEstimate.unknown)show('cars');
 else if(location.hash==='#law')show('rules');
 else if(location.hash==='#result')show('bill');
