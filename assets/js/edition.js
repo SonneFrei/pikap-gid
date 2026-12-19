@@ -126,6 +126,13 @@ if(picker){
   iss.href='issues.html#'+route;
   iss.textContent=m.id==='ram-srt-trx'?'Жалобы на Ram 1500':m.id==='ford-raptor-r'?'Жалобы на Raptor':'Болячки';
   iss.className='more-link';foot.append(iss);
+  if(m.id==='gmc-sierra'){
+   const review=document.createElement('a');
+   review.className='more-link';
+   review.href='sierra-denali-ultimate.html';
+   review.textContent='Обзор Denali Ultimate 2026';
+   foot.append(review);
+  }
   right.append(tagline,specs,table,motors,note,foot);
   if(m.msrpFrom)specs.insertAdjacentHTML('afterend','<small class="supplier-note">Точные цены уточняются у поставщиков.</small>');
   card.replaceChildren(left,right);
@@ -136,7 +143,7 @@ if(picker){
 }
 const list=$('#article-list');
 if(list){
- const pictures={'raptor-r':'raptor/flight.webp','trx-srt':'trx/charge.webp','ram-1500':'family/track.webp','trx-vs-raptor':'trx/hood.webp','measure':'season/ram-night.jpg','limited':'season/limited.jpg','limit-3500':'trx/dusk.jpg','pickup-city':'season/limited-road.jpg','ram-1500-packages':'trims/rumble-bee-392.jpg'};
+ const pictures={'american-luxury':'denali/dash.jpg','sierra-denali-ultimate':'denali/coast.jpg',options:'denali/limited-leather.jpg','raptor-r':'raptor/flight.webp','trx-srt':'trx/charge.webp','ram-1500':'family/track.webp','trx-vs-raptor':'trx/hood.webp','measure':'season/ram-night.jpg','limited':'season/limited.jpg','limit-3500':'trx/dusk.jpg','pickup-city':'season/limited-road.jpg','ram-1500-packages':'trims/rumble-bee-392.jpg'};
  const smaller={'raptor-r':'raptor/flight-xs.webp','ram-1500':'family/track-s.webp','measure':'season/ram-night-small.jpg'};
  const refresh=()=>{
   all('.article-card',list).forEach((a,i)=>{

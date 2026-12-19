@@ -79,7 +79,7 @@ const cars = {
   sierra: {
     make:'GMC', name:'Sierra 1500', fact:'TurboMax, V8 и Duramax',
     photo:catalog('sierra.jpg',1280,960,'GMC Sierra 1500 на склоне в вечернем свете',62),
-    href:'models.html#gmc-sierra', keys:'сьерра сиерра denali денали дизель'
+    href:'models.html#gmc-sierra', review:'sierra-denali-ultimate.html', keys:'сьерра сиерра denali денали ultimate ультимейт джимси гмс дизель'
   }
 };
 const trips = {
@@ -302,6 +302,9 @@ function switchCar(id,{first=false,force=false}={}) {
   $('#spec').innerHTML=join(specs.map(s=>'<span>'+s+'</span>'));
   $('#open span').textContent=pick?.action || c.action || (c.audio?'Открыть обзор':'Характеристики');
   $('#open').href=pick?.href || c.href;
+  const review=$('#denaliReview');
+  if(c.review)review.href=c.review;
+  review.hidden=!c.review;
   const cost=$('#cost');
   cost.hidden=!c.cost;
   if(c.cost) cost.href=c.cost; else cost.removeAttribute('href');

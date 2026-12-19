@@ -11,6 +11,9 @@ window.ARTICLE_RUBRICS = [
 ];
 
 window.ARTICLES = [
+  {url:"american-luxury.html", date:"2026-12-19", rubrics:["reviews"], title:"Американская роскошь", lead:"Тысяча километров на Ram Limited или GMC Sierra Denali Ultimate. Загляни в оба салона и посчитай, сколько бензина понадобится в дороге."},
+  {url:"sierra-denali-ultimate.html", date:"2026-12-19", rubrics:["reviews"], title:"GMC Sierra 1500 Denali Ultimate", lead:"Разгляди пикап со всех сторон, повернись к заднему дивану и разложи ступеньку MultiPro. Разбираем американскую Sierra 2026 с V8 объёмом 6,2 л."},
+  {url:"options.html", date:"2026-12-19", rubrics:["reviews"], title:"За что стоит доплатить?", lead:"Ram 1500 Limited и GMC Denali Ultimate. Вычти стоимость пакетов и панорамной крыши из цены Ram и сравни итог по двум заводским наклейкам."},
   {url:"raptor-r.html", date:"2026-12-16", rubrics:["reviews"], title:"Ford F-150 Raptor R", lead:"Четыре режима выхлопа, прыжок на 37-дюймовых шинах и рабочий стол за рулём. Послушай V8 и посмотри, как работает подвеска FOX."},
   {url:"trx-srt.html", date:"2026-12-16", rubrics:["reviews"], title:"Ram 1500 TRX SRT", lead:"Как пикап с компрессорным HEMI справляется с песком. Что изменилось с возвращением SRT и чем выделяется Bloodshot Night Edition."},
   {url:"ram-1500.html", date:"2026-12-16", rubrics:["reviews"], title:"Как выбрать Ram 1500", lead:"Чем различаются 12 комплектаций. Сверяем моторы и размеры кузова, разбираемся с модельными годами."},

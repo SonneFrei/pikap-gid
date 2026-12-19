@@ -74,13 +74,13 @@ body{background:radial-gradient(ellipse 83% 70% at 46% 28%,#262825 0%,#141513 64
 .tab{padding-top:clamp(34px,5.1svh,60px);font-size:clamp(15px,1.28vw,21px);font-weight:600;letter-spacing:-.03em}
 .tab .arr{color:var(--accent)}
 @media(hover:hover) and (pointer:fine){
- .volume:hover .cover,.volume:focus-visible .cover{transform:translateY(-12px);box-shadow:1px 1px #eee8,2px 2px #9998,4px 4px #ccc6,0 15px 8px #0007,-9px 19px 26px #000a}
- .volume:hover img,.volume:focus-visible img{transform:scale(1.026)}
- .volume:hover .tab,.story:hover,.audioRow button:hover{color:var(--tone,var(--accent))}
+ button.volume:hover .cover,.volume:focus-visible .cover{transform:translateY(-12px);box-shadow:1px 1px #eee8,2px 2px #9998,4px 4px #ccc6,0 15px 8px #0007,-9px 19px 26px #000a}
+ button.volume:hover img,.volume:focus-visible img{transform:scale(1.026)}
+ button.volume:hover .tab,.story:hover,.audioRow button:hover{color:var(--tone,var(--accent))}
  :is(.volume,.story,.letter):hover :is(.arr,i){transform:translate(3px,-3px)}
 }
 .visual{position:absolute;inset:0}
-.spines{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(15px,3vw,56px)}
+.spines{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(15px,3vw,56px)}
 .choice{text-align:left;position:relative;border-top:1px solid #ffffff57;display:flex;align-items:center;gap:clamp(12px,1.4vw,24px);padding-top:clamp(15px,2.7svh,28px)}
 .choice:before{content:"";position:absolute;top:-1px;left:0;right:0;height:2px;background:var(--tone);transform:scaleX(0);transform-origin:left;transition:transform .48s var(--ease)}
 .choice[aria-pressed=true]:before,.choice:hover:before{transform:none}
@@ -102,7 +102,6 @@ body{background:radial-gradient(ellipse 83% 70% at 46% 28%,#262825 0%,#141513 64
 .picture{background:#191715}
 .page{position:absolute;inset:0;overflow:hidden}
 .page .visual:after{content:"";position:absolute;inset:0;background:linear-gradient(#161513b8,transparent 24%,transparent 60%,#141210c9)}
-.page .visual.ed2 img{object-position:32% 50%}
 .pageType{position:absolute;inset:6% 8% 6.5%;display:flex;flex-direction:column;justify-content:space-between}
 .pageType span{font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:.14em}
 .pageType strong{font:600 clamp(60px,6.6vw,136px)/1 Oswald,sans-serif;letter-spacing:-.045em;white-space:nowrap;color:#fff7e9}
@@ -177,7 +176,7 @@ footer{background:#0c0d0c;border-top:1px solid #ffffff1f}
 }
 @media(max-width:930px){
  .binder{display:flex;flex-direction:column}
- .spines{display:grid;grid-template-columns:repeat(3,1fr);padding-top:0;width:100%}
+ .spines{display:grid;grid-template-columns:repeat(2,1fr);padding-top:0;width:100%}
  .spines .choice,.spines .choice:hover,.spines .choice[aria-pressed=true]{width:100%;border-radius:4px 4px 0 0}
  .spines .choice{padding:14px;background:#3a362f}
  .spines .choice:before{width:100%;height:3px;border-radius:5px 5px 0 0}
@@ -223,7 +222,6 @@ footer{background:#0c0d0c;border-top:1px solid #ffffff1f}
  .pageType span{font-size:10px}
  .pageType strong{font-size:clamp(42px,11vw,64px)}
  .page .ed0 img{object-position:center 51%}
- .page .ed2 img{object-position:32% 65%}
  .right .contents{padding:24px 5.5% 21px}
  .contents h2{font-size:clamp(32px,8.8vw,48px);margin:12px 0 14px}
  .contents .intro{font-size:16px}
@@ -254,7 +252,7 @@ footer{background:#0c0d0c;border-top:1px solid #ffffff1f}
 }
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
- .volume:hover .cover,.volume:hover img,.volume:focus-visible .cover,.volume:focus-visible img{transform:none}
+ button.volume:hover .cover,button.volume:hover img,.volume:focus-visible .cover,.volume:focus-visible img{transform:none}
 }
 .nav{position:absolute;inset:0 0 auto;width:100%;z-index:9}
 .hero .wrap{margin:auto;width:calc(100% - var(--edge)*2)}
@@ -280,7 +278,6 @@ footer{background:#0c0d0c;border-top:1px solid #ffffff1f}
 @media(min-width:711px) and (max-width:1100px){
  .page.ed0{background:linear-gradient(#a38b74,#e1d8cb 31%,#a99179 80%,#514539)}
  .page .visual.ed0 img{height:68%;top:16%;mask-image:linear-gradient(transparent,#000 17% 83%,transparent)}
- .page .visual.ed2 img{object-position:25% center}
  .page .visual.ed0:after{background:linear-gradient(#1e1915b3,transparent 27% 58%,#2d221888)}
 }
 @media(max-width:710px){
@@ -396,8 +393,6 @@ body[data-view=book] .backShelf{animation:appear .35s var(--ease)}
 }
 
 @media(min-width:711px) and (max-width:1100px){
- .page.ed2{background:linear-gradient(#848c93 0%,#aeb9c3 25%,#2b3028 68%,#161713)}
- .page .visual.ed2 img{height:78%;top:9%;object-position:25% 50%;mask-image:linear-gradient(transparent,#000 16% 82%,transparent)}
 }
 @media(max-width:710px){
  .backShelf:focus-visible{outline-offset:2px}
@@ -405,3 +400,27 @@ body[data-view=book] .backShelf{animation:appear .35s var(--ease)}
  .pageType strong{font-size:clamp(37px,10.7vw,58px)}
 }
 .hero:has(.folding){overflow:clip visible;z-index:1}
+
+/* Два разворота и один закрытый номер. Туман лежит только на фотографии. */
+.cover.ed1 img{inset:0;height:100%;object-position:27% 53%;mask-image:none}
+.cover.ed1:before{background:linear-gradient(#150e0bce,#180f0aca 18%,#2a140929 37% 50%,#120c08ad 72%,#110d09f7)}
+.ed1 .big{font-size:11.5cqw}
+.ed1 .models{letter-spacing:-.012em;font-size:3.83cqw}
+.page .visual.ed1 img{object-position:38% 50%}
+.sealed{color:#bcc8ca}
+.sealed .tab{font-weight:500;color:#bac4c8}
+.sealed .edition svg{width:max(14px,5.3cqw);height:auto}
+.sealed .mark,.sealed .big{color:#e0ebef}
+.sealed .cover{background:#182732}
+.sealed img{inset:-4%;width:108%;height:108%;object-position:77% 50%;filter:saturate(.52) blur(1.4cqw);mask-image:none}
+.sealed .cover:before{
+ background:radial-gradient(ellipse 88% 20% at 14% 49%,#cddce3a3,transparent 95%),
+  radial-gradient(ellipse 89% 22% at 97% 60%,#91aab6bd,transparent),
+  linear-gradient(171deg,#08161ff2 2%,#1b303fd4 21%,#869dab8c 45%,#2339454a 53%,#132532e8 80%,#12202ef5)}
+.sealed .coverType{bottom:9.5%}
+.sealed .big{font-weight:550;letter-spacing:-.05em}
+@media(max-width:710px){
+ .pager .choice.ed2 strong{color:#b1bcc4}
+ .right .ed1 h2{font-size:clamp(30px,8.6vw,48px)}
+}
+

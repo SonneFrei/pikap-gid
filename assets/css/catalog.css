@@ -136,8 +136,8 @@ svg{height:21px;width:21px;flex:none;stroke:currentColor;fill:none;stroke-width:
 .links{margin-top:clamp(18px,3.5svh,45px);gap:clamp(15px,2.1vw,40px);font-weight:600;font-size:16px}
 .links a{min-height:50px;gap:20px}
 .links .open{background:var(--accent);color:#131411;border-radius:40px;padding-inline:21px}
-.links #cost{gap:9px}
-#cost svg{color:var(--accent);width:19px}
+.links :is(#cost,#denaliReview){gap:9px}
+:is(#cost,#denaliReview) svg{color:var(--accent);width:19px}
 #message{position:absolute;top:calc(var(--top) + 57px);right:0;max-width:min(325px,100%);font-size:15px;background:#101110eb;padding:10px 17px}
 .closing{background:#0e100f;border-top:1px solid var(--line)}
 .quote{display:block;padding-block:clamp(48px,8svh,100px);--t-h2:clamp(30px,4.15vw,76px)}
@@ -148,7 +148,7 @@ svg{height:21px;width:21px;flex:none;stroke:currentColor;fill:none;stroke-width:
 .closing nav a{display:flex;align-items:center;font-size:16px}
 .closing nav a:last-child{margin-left:auto}
 @media(hover:hover) and (pointer:fine){
- .closing a:hover,.quote:hover span,#find:hover,#cancel:hover,#cost:hover,[data-car]:hover,#modes button:hover,#tasks button:hover{color:var(--accent)}
+ .closing a:hover,.quote:hover span,#find:hover,#cancel:hover,#cost:hover,#denaliReview:hover,[data-car]:hover,#modes button:hover,#tasks button:hover{color:var(--accent)}
  .open:hover{background:#ffb389}
  .controls button:hover{border-color:var(--accent);color:var(--accent)}
  #sound:hover{background:#151515;color:#fff}
@@ -286,7 +286,7 @@ svg{height:21px;width:21px;flex:none;stroke:currentColor;fill:none;stroke-width:
  #brand{font-size:11px;text-shadow:0 1px 4px #000c,0 2px 9px #0009}
  .links{margin-top:20px;gap:19px;font-size:15px}
  .links a{min-height:46px}
- .links #cost{gap:5px}
+ .links :is(#cost,#denaliReview){gap:5px}
  .controls{bottom:auto;top:var(--top);left:0;right:auto;gap:7px}
  .controls button{border:0;background:#101110ba}
  #sound{padding:0 14px;gap:8px}

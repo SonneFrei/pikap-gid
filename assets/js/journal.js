@@ -5,11 +5,14 @@ const media = 'media/';
 const arrow = '<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg>';
 const idx = n => String(n+1).padStart(2,'0');
 const stories = {
+ luxury:['Разбор','Американская роскошь','american-luxury','Ram 1500 Limited Night Edition GMC Sierra Denali Ultimate 2026 джимси сиерра сьерра денали лимитед сравнение салон V8 расход 1000 км'],
+ denali:['Обзор','GMC Sierra 1500 Denali Ultimate','sierra-denali-ultimate','джи эм си джимси гмс сиерра сьерра денали ультимейт 2026 6.2 V8 полный привод салон 360 панорама MultiPro'],
+ extras:['Практика','За что стоит доплатить?','options','Ram 1500 Limited Night Edition Level A RamBox GMC Sierra Denali Ultimate 2026 лимитед денали опции пакеты комплектации цена оснащение в дорогу'],
  duel:['Дуэль','TRX SRT против Raptor R','trx-vs-raptor','Два голоса V8 разгон звук форд раптор трх трэкс выхлоп подвеска ram'],
  size:['Практика','Почти шесть метров','measure','Габариты парковка гараж ram 1500 длина'],
  mass:['Практика','Граница 3,5 тонны','limit-3500','Что проверить в ПТС документы вес масса 3500'],
  ram:['Гид','Как выбрать Ram 1500','ram-1500','12 комплектаций кабин кузовов и моторов версии хеми'],
- night:['Обзор','Ram 1500 Limited Night Edition','limited','Лимитед салон V8 кожа город'],
+ night:['Обзор','Ram 1500 Limited Night Edition','limited','2026 Лимитед салон V8 кожа город'],
  city:['Практика','Пикап в Москве','pickup-city','Город парковка пропуск в центр'],
  options:['Гид','Комплектации и пакеты Ram 1500','ram-1500-packages','2027 Опции оснащение'],
  ford:['Обзор','Ford F-150 Raptor R','raptor-r','Раптор эр выхлоп режимы подвеска FOX салон стол'],
@@ -25,34 +28,32 @@ const issues = [
   list:['duel','size','mass','ram'], tracks:[['TRX SRT','duel/trx-pull'],['Raptor R','duel/ford-pull']]
  },
  {
-  name:'Американская роскошь',kind:'Интерьер',kicker:'Ram Limited × Sierra Denali Ultimate',
-  lead:'Представь, что впереди два дня за рулём. За какие опции в салонах Ram и GMC захочется доплатить уже к вечеру первого дня?',
-  cover:media+'family/city.webp', alt:'Чёрный Ram 1500 Limited на городской улице',
-  spread:media+'13.jpg', spreadAlt:'Кожаный салон Ram 1500 Limited', list:['night','options','city'],
-  tracks:[['Limited · 5,7 HEMI','season/limited-gt']]
+  name:'Американская роскошь',kind:'В дорогу',kicker:'Ram Limited × GMC Denali Ultimate',
+  lead:'Завтра тебе ехать тысячу километров. На столе лежат ключи от двух пикапов. Какие заберёшь?',
+  cover:media+'denali/umber.jpg', alt:'Кожа Alpine Umber в салоне GMC Sierra Denali Ultimate',
+  spread:media+'catalog/denali.jpg', spreadAlt:'GMC Sierra Denali Ultimate у загородного дома',
+  list:['luxury','denali','night','extras'], tracks:[['Limited · 5,7 HEMI','season/limited-gt']]
  },
- {
-  name:'За Полярный круг',kind:'Экспедиция',kicker:'TRX AT37 × Arctic Trucks',
-  lead:'Собираем Ram для поездки на Кольский. Что изменят 37-дюймовые шины и где найдётся место для компрессора, лебёдки и снаряжения?',
-  cover:media+'journal/ridge.webp', alt:'Ram 1500 TRX AT37 на каменистом склоне',
-  spread:media+'journal/at37.jpg', spreadAlt:'Ram 1500 TRX AT37 на горной дороге',list:['letter','size','mass'],tracks:[]
- }
+ {name:'За Полярный круг',cover:media+'journal/ridge.webp'}
 ];
+// Номер в адресе и в истории постоянный, новый выпуск стоит первым.
+const order=[1,0,2], published=order.filter(i=>issues[i].list);
 const titles = ['Два голоса <i>V8</i>', 'Американская <i>роскошь</i>', 'За Полярный <i>круг</i>'];
-const issueLabel=i=>i===0?'Выпуск 01':'Эскиз '+idx(i);
+const issueLabel=i=>'Выпуск '+idx(i);
+const lock='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3"/></svg>';
 function cover(i){
  const m=issues[i];
  return `<span class="cover ed${i}">
-  <img alt="${m.alt}" src="${m.cover}">
+  <img alt="${m.alt||''}" src="${m.cover}">
   <span class="imprint"><span class="mark">ПОЛТОННЫ</span>
-   <span class="edition"><b>№ ${idx(i)}</b><span>${m.kind}</span></span>
+   <span class="edition"><b>№ ${idx(i)}</b>${m.kind?`<span>${m.kind}</span>`:lock}</span>
   </span>
-  <span class="coverType"><span class="big">${titles[i]}</span><span class="models">${m.kicker}</span></span>
+  <span class="coverType"><span class="big">${titles[i]}</span>${m.kicker?`<span class="models">${m.kicker}</span>`:''}</span>
  </span>`;
 }
 function player(i){
  if(!issues[i].tracks.length)return '';
- return `<div class="audioRow"><span class="listening">Разгон</span>${issues[i].tracks.map(([name,file])=>`<button data-audio="${file}" aria-pressed="false" aria-label="Слушать разгон ${name}"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>${name}</button>`).join('')}</div>`;
+ return `<div class="audioRow"><span class="listening">${i===0?'Разгон':'Звук V8'}</span>${issues[i].tracks.map(([name,file])=>`<button data-audio="${file}" aria-pressed="false" aria-label="Слушать ${i===0?'разгон ':''}${name}"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>${name}</button>`).join('')}</div>`;
 }
 function storyRow(id,i,search=false){
  const [kind,name,path]=stories[id];
@@ -65,16 +66,16 @@ function contents(i){
   <div class="eyebrow">${issueLabel(i)}<span></span>${m.kind}</div>
   <h2 id="issueTitle" tabindex="-1">${titles[i]}</h2>
   <p class="intro">${m.lead}</p>
-  <h3>${i?'Уже можно прочитать по теме':'В этом выпуске'}</h3>
+  <h3>В этом выпуске</h3>
   ${m.list.map((id,j)=>storyRow(id,j)).join('')}${player(i)}
  </div>`;
 }
 let filter='Все';
-const rubrics=['Все','Обзор','Дуэль','Практика','Гид','Письмо'];
+const rubrics=['Все','Обзор','Дуэль','Разбор','Практика','Гид','Письмо'];
 $('.filters').innerHTML=rubrics.map(r=>`<button data-rubric="${r}" aria-pressed="${r===filter}">${r}</button>`).join('');
-function normalize(s){return s.toLowerCase().replaceAll('ё','е').replaceAll('рам','ram').replace(/[-., ]/g,'');}
+function normalize(s){return s.toLowerCase().replaceAll('ё','е').replaceAll('рам','ram').replace(/джимси|гмс|джи\s*эм\s*си/g,'gmc').replace(/[-., ]/g,'');}
 function renderResults(){
- const words=query.value.trim().split(/\s+/).map(normalize);
+ const words=query.value.trim().replace(/джи\s+эм\s+си/gi,'gmc').split(/\s+/).map(normalize);
  const ids=Object.keys(stories).filter(id=>{
   const [rubric,title,,tags]=stories[id];
   const text=normalize([rubric,title,tags].join(' '));
@@ -89,17 +90,21 @@ const stage=$('#stage'), rack=$('.rack'), row=$('.shelf'), binder=$('.binder');
 const picture=$('.picture'), right=$('.right'), tabs=$('.spines');
 const query=$('#query'), library=$('#library'), back=$('#backShelf');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'), narrow=matchMedia('(max-width:710px)');
-const pageLabels=['RAPTOR R','LIMITED','AT37'];
-let current=0, expanded=false, playing=null, scrollTimer, finishFold=()=>{};
+const pageLabels=['RAPTOR R','DENALI'];
+let current=order[0], expanded=false, playing=null, scrollTimer, finishFold=()=>{};
 
-function selector(m,i){
- return `<button class="choice ed${i}" data-select="${i}">
-  <span><b>${issueLabel(i)}</b> <strong>${m.name}</strong></span></button>`;
+function selector(i){
+ return `<button class="choice ed${i}" data-select="${i}"${valid(i)?'': ' aria-label="Показать закрытую обложку «'+issues[i].name+'»"'}>
+  <span><b>${issueLabel(i)}</b> <strong>${issues[i].name}</strong></span></button>`;
 }
-row.innerHTML=issues.map((m,i)=>`<button class="volume" data-open="${i}" aria-description="Открыть · ${m.name}">
- ${cover(i)}<span class="tab"><span>${issueLabel(i)}</span>${arrow}</span></button>`).join('');
-tabs.innerHTML=$('.pager').innerHTML=issues.map(selector).join('');
-const volumes=$$('.volume');
+row.innerHTML=order.map(i=>valid(i)?
+ `<button class="volume" data-volume="${i}" data-open="${i}" aria-label="Открыть ${issueLabel(i).toLowerCase()} · ${issues[i].name}">
+ ${cover(i)}<span class="tab"><span>${issueLabel(i)}</span>${arrow}</span></button>`:
+ `<div class="volume sealed" data-volume="${i}" role="img" aria-label="${issueLabel(i)}. ${issues[i].name}. Пока закрыт">
+ ${cover(i)}<span class="tab"><span>${issueLabel(i)}</span></span></div>`).join('');
+tabs.innerHTML=published.map(selector).join('');
+$('.pager').innerHTML=order.map(selector).join('');
+const volumes=issues.map((_,i)=>$(`[data-volume="${i}"]`,row));
 function select(i){
  current=i;
  volumes.forEach((el,j)=>el.classList.toggle('center',j===i));
@@ -118,7 +123,7 @@ row.addEventListener('scroll',()=>{
   const middle=row.scrollLeft+row.clientWidth/2;
   const distance=el=>Math.abs(el.offsetLeft+el.offsetWidth/2-middle);
   const el=volumes.reduce((a,b)=>distance(a)<distance(b)?a:b);
-  select(+el.dataset.open);
+  select(+el.dataset.volume);
   history.replaceState({...history.state,shelf:current},'');
  },100);
 },{passive:true});
@@ -272,11 +277,11 @@ function display(open,i,animate=false){
 function link(i,search=false){
  const u=new URL(location.href);
  u.hash='';u.search='';
- if(issues[i])u.searchParams.set('issue',idx(i));
+ if(valid(i))u.searchParams.set('issue',idx(i));
  if(search)u.searchParams.set('search','1');
  return u;
 }
-function valid(i){return Number.isInteger(i)&&i>=0&&i<issues.length}
+function valid(i){return published.includes(i)}
 function openIssue(i){
  if(!valid(i)||expanded)return;
  history.replaceState({shelf:i},'',link(null));
@@ -285,7 +290,7 @@ function openIssue(i){
  display(true,i,true);
 }
 function change(i){
- if(!valid(i))return;
+ if(!order.includes(i)||(expanded&&!valid(i)))return;
  finishFold();
  if(!expanded){
   select(i);centerCover(true);
@@ -333,10 +338,11 @@ function restore(initial=false){
  const params=new URLSearchParams(location.search);
  const issue=Number(params.get('issue'))-1;
  const open=valid(issue), searching=params.has('search');
+ if(!open&&params.has('issue'))history.replaceState(history.state,'',link(null,searching));
  const wasSearching=library.open;
  if(wasSearching&&!searching)library.close();
  if(initial || open!==expanded){
-  const i=open?issue:initial?(valid(history.state?.shelf)?history.state.shelf:0):current;
+  const i=open?issue:initial?(order.includes(history.state?.shelf)?history.state.shelf:order[0]):current;
   if(!initial&&scrollY>110)window.scrollTo(0,0);
   display(open,i,!initial);
   if(!open&&!searching)history.replaceState({shelf:i},'');
@@ -379,20 +385,22 @@ document.addEventListener('keydown',e=>{
  const list=e.target.closest('.pager,.shelf,.spines')||(expanded?tabs:null);
  if(!list)return;
  const buttons=$$('button',list),step=e.key==='ArrowLeft'?-1:1;
- const index=buttons.indexOf(document.activeElement);
- const i=((index<0?current:index)+step+buttons.length)%buttons.length;
+ const id=b=>Number(b.dataset.select??b.dataset.open);
+ const index=buttons.findIndex(b=>id(b)===current);
+ const i=(index+step+buttons.length)%buttons.length;
  e.preventDefault();
- buttons[i].focus({preventScroll:true});change(i);
+ buttons[i].focus({preventScroll:true});change(id(buttons[i]));
 });
 let drag=null;
 binder.addEventListener('touchstart',e=>{
  drag=e.touches.length===1?e.touches[0]:null;
 },{passive:true});
+binder.addEventListener('touchcancel',()=>{drag=null},{passive:true});
 binder.addEventListener('touchend',e=>{
  if(!drag||library.open)return;
  const dx=drag.clientX-e.changedTouches[0].clientX,dy=drag.clientY-e.changedTouches[0].clientY;
  drag=null;
- if(Math.abs(dx)>65&&Math.abs(dy)<Math.abs(dx)*.55)change((current+(dx>0?1:-1)+issues.length)%issues.length);
+ if(Math.abs(dx)>65&&Math.abs(dy)<Math.abs(dx)*.55)change(published[(published.indexOf(current)+(dx>0?1:-1)+published.length)%published.length]);
 },{passive:true});
 addEventListener('resize',()=>{finishFold();if(!expanded)centerCover()});
 addEventListener('pagehide',()=>{finishFold();stop()});

@@ -31,6 +31,7 @@ body.edition{--maxw:1680px;--bg:#0e1011;--card:#171a1c;--bg-2:#151819;--text:#ff
 .edition .site-footer{font-size:16px;padding:32px 0 44px}
 .edition .site-footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--text)}
 .edition .site-footer a:hover{color:var(--accent)}
+.edition .site-footer span a{ text-decoration:underline;text-underline-offset:.23em;text-decoration-thickness:1px }
 /* Наблюдения NHTSA */
 .field-cover,.read-cover{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(405px,54svh,780px);margin-inline:calc(50% - 50vw);padding:clamp(35px,6svh,95px) max(4.5vw,50vw - 840px)}
 .field-cover .photo-bank,.read-cover .photo-bank{left:26%;width:74%}

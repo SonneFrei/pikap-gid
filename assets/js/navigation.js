@@ -4,12 +4,13 @@
   const page = location.pathname.split('/').pop();
   if (head) installMenu();
   function installMenu() {
+    const issueTwo = ['american-luxury.html','sierra-denali-ultimate.html','options.html'].includes(page);
     const isLimited = page === 'limited.html';
     const isRam = page === 'ram-1500.html';
     const isTrx = page === 'trx-srt.html';
     const isDuel = page === 'trx-vs-raptor.html';
     const isRaptor = page === 'raptor-r.html';
-    const here = ['models.html','ram-1500.html','limited.html','trx-srt.html','raptor-r.html'].includes(page) ? 'catalog.html' :
+    const here = issueTwo ? 'journal.html' : ['models.html','ram-1500.html','limited.html','trx-srt.html','raptor-r.html'].includes(page) ? 'catalog.html' :
       ['articles.html','pickup-city.html','measure.html','limit-3500.html','ram-1500-packages.html'].includes(page) ? 'journal.html' : page;
     const links = [
       ['catalog.html','Модели'], ['compare.html','Сравнение'], ['issues.html','Болячки'],
@@ -19,9 +20,9 @@
     if (isTrx) links.splice(1, 4, ['ram-1500.html?trim=trx&amp;cab=wide#versions','Ram 1500'],['#specs','Техника'],['#cabin','Салон'],['#bloodshot','Bloodshot']);
     if (isRaptor) links.splice(1, 4, ['#exhaust','Выхлоп'],['#suspension','Подвеска'],['#cabin','Салон'],['#console','Консоль']);
     if (isDuel) links.splice(1,4,['#sound','На слух'],['#round','Техника'],['#air','В отрыве'],['journal.html','Журнал']);
-    const target = isDuel ? '#choice' : isRaptor ? '#price' : isTrx ? '#cost' : isLimited ? 'index.html?car=limited&amp;return=1#cost' :
+    const target = issueTwo ? 'journal.html?issue=02' : isDuel ? '#choice' : isRaptor ? '#price' : isTrx ? '#cost' : isLimited ? 'index.html?car=limited&amp;return=1#cost' :
       isRam ? '#motors' : page === 'calculator.html' ? 'catalog.html' : 'calculator.html';
-    const label = isDuel ? 'Что выбрать' : isTrx || isRaptor ? 'Сколько стоит' : isLimited ? 'Расчёт 2026' : isRam ? 'Рассчитать ввоз' :
+    const label = issueTwo ? 'К выпуску 02' : isDuel ? 'Что выбрать' : isTrx || isRaptor ? 'Сколько стоит' : isLimited ? 'Расчёт 2026' : isRam ? 'Рассчитать ввоз' :
       page === 'calculator.html' ? 'К каталогу' : 'Калькулятор';
     const makeLink = ([href, text]) => '<a href="'+href+'"'+(here===href?' aria-current="page"':'')+'>'+text+'</a>';
     head.innerHTML = `
