@@ -599,6 +599,8 @@ function spread(c,z){
 let announceTimer;
 // Новая сумма доступна сразу. Движение только у изменившихся разрядов.
 function updateKm(action){
+ // До загрузки обложки WebKit может пропустить pagehide при возврате или обновлении.
+ if(action)saveInputs();
  const range=by('mileage'), output=by('runningPrice');
  range.style.setProperty('--pct',state.km/600+'%');
  range.setAttribute('aria-valuetext',fmt(state.km)+' км за год');
