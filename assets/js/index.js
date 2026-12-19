@@ -133,13 +133,13 @@ function place(value){
  stage.style.setProperty('--cut',position+'%');
  split.setAttribute('aria-valuetext','Салон занимает '+(100-position)+'% кадра');
  const offset=innerWidth<761?0:(position-100)*.46;
- jump.style.left=road.style.left=offset+'%';
+ stage.style.setProperty('--road-left',offset+'%');
  mix();
 }
 function cabin(show){
  cancelAnimationFrame(frame);
  cabinOpen=show;
- if(show){prepareCabin();if(ready){align();syncFilms()}}
+ if(show){fetchPhoto(by('leather'));prepareCabin();if(ready){align();syncFilms()}}
  inside.textContent=show?'На дорогу →':'В салон →';
  inside.setAttribute('aria-pressed',String(show));
  split.hidden=handle.hidden=!show;
@@ -355,16 +355,89 @@ sound.onclick=async()=>{await toggleCover();policy=enabled?'on':'off';refreshSou
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCue()});
 by('credits').onclick=()=>by('sources').showModal();
 by('dismiss').onclick=()=>by('sources').close();
-function fetchPhoto(img){
+// Скорость оцениваем по первому кадру, как у плеера. Если снимок уже
+// полсекунды в пути, при первом свайпе можно сразу показать лёгкие копии.
+function slowPhotos(){
+ if(!jump.complete&&performance.now()>500)return true;
+ // Из кэша нельзя узнать скорость загрузки. Оставляем экономию трафика
+ // и тип сети, а при задержке отдельного фото сработает его таймер.
+ const entry=jump.complete&&performance.getEntriesByName(jump.currentSrc||jump.src,'resource').at(-1);
+ return window.poltonnyCover?.compact(entry?.transferSize===0?null:jump);
+}
+// Сохраняем исходный img и его alt. Копия лежит в той же рамке, с тем же
+// кадрированием, только до готовности оригинала.
+function watchPhoto(img){
+ const loaded=()=>img.complete&&img.naturalWidth>0;
+ if(loaded()){syncShutter(img);return}
+ let small,timer;
+ function preview(){
+  if(small||!img.isConnected||loaded())return;
+  const path=(img.dataset.photo||img.getAttribute('src'))?.match(/^media\/season\/([\w-]+)\.jpg$/);
+  if(!path)return;
+  small=new Image();
+  small.alt='';
+  small.setAttribute('aria-hidden','true');
+  small.className=(img.className+' preview').trim();
+  small.fetchPriority='high';
+  small.onload=()=>{
+   if(!img.isConnected||loaded())return;
+   img.after(small);
+   syncShutter(img);
+  };
+  small.src='media/season/previews/'+path[1]+'.webp';
+ }
+ async function finish(){
+  clearTimeout(timer);
+  img.removeEventListener('load',finish);
+  img.removeEventListener('error',finish);
+  if(!img.isConnected)return;
+  if(!loaded()){preview();return}
+  if(small?.isConnected){
+   try{await img.decode()}catch{return}
+   if(!img.isConnected)return;
+   if(!reduced.matches)await small.animate({opacity:[1,0]},160).finished.catch(()=>{});
+   small.remove();
+  }
+  syncShutter(img);
+ }
+ img.addEventListener('load',finish);
+ img.addEventListener('error',finish);
+ // Если прокрутка опередила первый кадр, даём ему те же полсекунды.
+ // При быстром старте страхуем только отдельные затянувшиеся запросы.
+ const later=()=>{timer=setTimeout(preview,950)};
+ if((!img.dataset.photo&&img.complete)||slowPhotos())preview();
+ else if(jump.complete)later();
+ else timer=setTimeout(()=>jump.complete?later():preview(),Math.max(0,500-performance.now()));
+}
+function startPhoto(img){
  if(!img?.dataset.photo)return;
  img.src=img.dataset.photo;
  delete img.dataset.photo;
 }
+function fetchPhoto(img){
+ if(!img?.dataset.photo)return;
+ watchPhoto(img);
+ startPhoto(img);
+}
+let modelsRequested=false,waitForCost=false;
+function requestModels(){
+ if(modelsRequested)return;
+ modelsRequested=true;
+ waitForCost=!jump.complete||slowPhotos();
+ const first=photo.children[active].firstElementChild;
+ fetchPhoto(first);
+ // Оставляем место для сметы и звука. Остальные створки уже видны
+ // в превью, а выбор любой из них сразу запускает загрузку оригинала.
+ const rest=[...photo.querySelectorAll('img[data-photo]')];
+ rest.forEach(watchPhoto);
+ const loadRest=()=>rest.forEach(startPhoto);
+ if(waitForCost&&!first.complete)first.decode().then(loadRest,loadRest);
+ else loadRest();
+}
 function selectCar(i,playCue=true){
- fetchPhoto(photo.children[i]?.firstElementChild);
-
- const change=i!==active,previous=active;
+ const change=i!==active&&garage.hasAttribute('data-car'),previous=active;
  active=i;garage.dataset.car=i;
+ if(modelsRequested)startPhoto(photo.children[i].firstElementChild);
  const [brand,name,spec,slug]=cars[i];
  by('brand').textContent=brand;by('name').textContent=name;by('spec').textContent=spec;
  by('season-compare').href='compare.html?a='+slug+'&b='+(slug==='ram-1500'?'ford-f150':slug==='ford-raptor-r'?'ram-srt-trx':'ford-raptor-r');
@@ -381,8 +454,6 @@ document.addEventListener('keydown',e=>{
 });
 garage.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY},{passive:true});
 garage.ontouchend=e=>{let dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>50&&Math.abs(dx)>1.6*Math.abs(e.changedTouches[0].clientY-startY)){e.preventDefault();selectCar((active+(dx<0?1:2))%3)}};
-
-selectCar(0,false);
 
 const section=by('estimate'),sheet=by('sheet'),drawer=by('drawer'),paper=by('paper');
 const qs=new URLSearchParams(location.search);
@@ -448,7 +519,7 @@ window.addEventListener('pagehide',()=>{
 
 const requestedCar=fromHistory&&savedCar?savedCar:qs.get('car')||savedCar;
 const chosen=fleet.findIndex(c=>c.id===requestedCar);
-if(chosen>0)selectCar(chosen,false);
+selectCar(chosen<0?0:chosen,false);
 const formats=[0,1,2,3,4].map(d=>new Intl.NumberFormat('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'}));
 const fmt=(v,d=0)=>formats[d].format(v);
 const rub=n=>fmt(Math.round(n))+' ₽',usd=n=>'$'+fmt(n,Number.isInteger(n)?0:2),num=n=>fmt(n,2);
@@ -773,11 +844,19 @@ function rect(node,x,y,w,h){
 function opacity(node,v){node.style.opacity=v}
 function shown(node,b){node.style.visibility=b?'visible':'hidden'}
 let recentY=scrollY,keyDestination=null,parked=false,resumeFilm=false,schedule=0,layer,origin;
+// На переходе к смете нужна именно фотография выбранной машины, в том числе
+// после быстрого переключения, пока предыдущий кадр ещё грузится.
+function syncShutter(img){
+ if(img!==photo.children[active].firstElementChild)return;
+ const source=img.complete&&img.naturalWidth?img:img.nextElementSibling;
+ if(source)snapshot.src=source.src;
+ else snapshot.removeAttribute('src');
+}
 function bindSheet(){
  finishedCover=false;
  layer={plate:el('.plate'),pan:el('.pan'),title:el('.identity'),back:el('.back'),page:el('.invoice'),content:el('.invoice-body')};
  if(sleeve.dataset.n!==String(active)){
-  snapshot.src=photo.children[active].firstElementChild.src;
+  syncShutter(photo.children[active].firstElementChild);
   sleeve.dataset.n=active;
   shutter.style.setProperty('--seam',fleet[active].tone);
  }
@@ -887,8 +966,8 @@ function draw(){
   const current=!fluid&&photo.offsetWidth===endW?photo.children[active]:buttons[active];
   origin={x:endX+current.offsetLeft,y:endY+current.offsetTop,w:current.offsetWidth,h:current.offsetHeight};
  }
- if(y>0&&y<limit+innerHeight)photo.querySelectorAll('img[data-photo]').forEach(fetchPhoto);
- if(y>stop*.24)fetchPhoto(pan.querySelector('img'));
+ if(y>0&&y<limit+innerHeight)requestModels();
+ if(y>stop*(waitForCost?1:.24))fetchPhoto(pan.firstElementChild);
  if(rail.classList.contains('stacked')!==stacked){
   rail.classList.toggle('stacked',stacked);
   shutter.style.transform=shutter.style.clipPath=snapshot.style.width='';
@@ -996,7 +1075,10 @@ function draw(){
 // Короткий проход запускают только две явные кнопки. Колесо, жест, клавиша
 // или переход по истории сразу передают управление обратно браузеру.
 let ride=0;
+// Поздний load может уточнить положение только для исходной прямой ссылки.
+let initialHash=!fromHistory&&homeSections.includes(location.hash)?location.hash:'';
 function haltRide(){
+ initialHash='';
  gestureUntil=0;
  if(ride)cancelAnimationFrame(ride);
  ride=0;keyDestination=null;
@@ -1012,7 +1094,7 @@ for(const event of ['pointerdown','keydown','pagehide']){
 }
 // Переход по якорю тоже вызывает popstate. До передачи фокуса сохраняем цель клавиатуры.
 addEventListener('popstate',()=>{if(ride)haltRide();else gestureUntil=0});
-addEventListener('hashchange',()=>{gestureUntil=0;rememberPace()});
+addEventListener('hashchange',()=>{initialHash='';gestureUntil=0;rememberPace()});
 function travelTo(target,duration){
  const start=scrollY, end=target.offsetTop;
  const t0=performance.now();
@@ -1077,7 +1159,7 @@ for(const node of [main,strip,sheet,...buttons])sizeWatcher.observe(node);
 reduced.addEventListener('change',reframe);
 addEventListener('load',()=>{
  bounds=null;
- if(!fromHistory&&homeSections.includes(location.hash))by(location.hash.slice(1)).scrollIntoView({behavior:'instant'});
+ if(initialHash&&initialHash===location.hash)by(initialHash.slice(1)).scrollIntoView({behavior:'instant'});
  draw();requestAnimationFrame(()=>document.documentElement.classList.add('ready'));
 });
 // WebKit иногда сбрасывает позицию на ноль и при перезагрузке после обычного свайпа.
@@ -1102,7 +1184,18 @@ if(fromHistory&&(homeSections.includes(location.hash)||(!location.hash&&Number.i
   setTimeout(quit,600);
  },{once:true,signal:input.signal});
 }
+watchPhoto(jump);
+// На быстрой связи заранее готовим выбранный пикап, а после старта проезда — салон.
+function warmModel(){
+ if(!modelsRequested&&jump.naturalWidth&&!slowPhotos()&&!homeSections.includes(location.hash))fetchPhoto(photo.children[active].firstElementChild);
+}
+if(jump.complete)warmModel();
+else jump.addEventListener('load',warmModel,{once:true});
+road.addEventListener('playing',()=>{
+ if(!slowPhotos())fetchPhoto(by('leather'));
+},{once:true});
 bindSheet();draw();
+garage.removeAttribute('data-initial');
 document.addEventListener('focusin',ev=>{
  const a=ev.target;
  if(!a.closest('#story,#issue,#colophon')||a===story||a===issueSection||!a.matches(':focus-visible'))return;

@@ -42,8 +42,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ffc1
 .scene,.shot,.glass{position:absolute;inset:0}
 .scene{z-index:-1;overflow:hidden}
 .shot{width:100%;height:100%;object-fit:cover;object-position:center 37%}
-#jump{object-position:50% 24%}
-#leather{transform:translateX(var(--cut));object-position:0% 54%}
+#stage .outside,#road{left:var(--road-left,0%)}
+#stage .outside{object-position:50% 24%}
+#stage .seat{transform:translateX(var(--cut));object-position:0% 54%}
+#cover img[data-photo]{visibility:hidden}
+#cover .preview{pointer-events:none}
 .glass{background:linear-gradient(#08111bbd,transparent 22%,transparent 51%,#0b0c0bd9 86%,#101110)}
 header,nav,.tools,.controls,#opening>footer,.next,.logo{display:flex;align-items:center;justify-content:space-between}
 header,#opening>footer{padding:0 var(--pad)}
@@ -80,13 +83,13 @@ header,.tools{font-size:14px}
 #links{display:none;position:absolute;top:100%;left:0;right:0;padding:10px var(--pad) 20px;background:#101110;font-size:18px}
 #links.open{display:grid;gap:2px}
 .scene{top:66px;bottom:auto;height:min(57svh,115vw)}
-#jump{object-position:55% center}
+#stage .outside{object-position:55% center}
 .glass{background:linear-gradient(transparent 65%,#101110)}
 #opening>footer{padding-bottom:25px;display:block}
 h1{font-size:13.8vw}
 p{max-width:300px;line-height:1.3}
 .controls{justify-content:space-between;margin:14px 0}
-#leather{object-position:8% center}
+#stage .seat{object-position:8% center}
 #handle{top:46%;width:44px;height:44px;line-height:42px}
 #split{top:10%;height:75%}
 }
@@ -413,6 +416,8 @@ header .place,#menu{min-width:44px;justify-content:center}
 #garage #deck{top:var(--head)}
 #garage #photo .frame img{user-select:none}
 #garage #photo .frame.on{z-index:1}
+/* По прямой ссылке сразу открыта нужная створка. Движение — при смене модели. */
+#garage[data-initial] *{transition:none!important}
 #shutter{position:absolute;top:0;left:0;pointer-events:none;overflow:hidden;z-index:4;visibility:hidden;contain:layout paint}
 .moving,.moving img{position:absolute;inset:0;width:100%;height:100%}
 .moving img{object-fit:cover;object-position:50% 56%;max-width:none;left:50%;translate:-50% 0}
@@ -780,9 +785,9 @@ html.ready:has(:focus-visible){scroll-behavior:auto}
 
  <section id="opening" aria-label="Полтонны">
 <div class="scene" id="stage" style="--cut:100%">
- <img class="shot" id="jump" fetchpriority="high" src="media/season/hero.jpg" alt="Белый Ram 1500 TRX SRT в прыжке">
+ <img class="shot outside" id="jump" fetchpriority="high" src="media/season/hero.jpg" alt="Белый Ram 1500 TRX SRT в прыжке">
  <video id="road" class="shot" muted playsinline preload="none" aria-label="Ram 1500 TRX SRT на трассе RedBud MX" hidden></video>
- <img class="shot" id="leather" fetchpriority="low" src="media/season/seat.jpg" alt="Кожаное сиденье с вышивкой TRX и руль">
+ <img class="shot seat" id="leather" fetchpriority="low" data-photo="media/season/seat.jpg" alt="Кожаное сиденье с вышивкой TRX и руль">
  <video class="shot" id="cabin-film" muted playsinline preload="none" hidden aria-label="Салон Ram TRX SRT"></video><div class="glass"></div>
  <input id="split" type="range" min="0" max="100" value="100" aria-label="Граница между салоном и дорогой" hidden>
  <div id="handle" hidden>↔</div>
@@ -793,8 +798,12 @@ html.ready:has(:focus-visible){scroll-behavior:auto}
  <div><div class="controls"><button id="sound" aria-pressed="false">Включить звук</button><button id="play">Проезд ▷</button><button id="inside" aria-pressed="false">В салон →</button></div>
  <a class="next" href="#models">Выбрать пикап <span>↓</span></a></div>
 </footer>
-<section id="garage" aria-label="Выбор пикапа" inert>
-<div id="photo"><div class="frame on"><img fetchpriority="low" src="media/season/trx.jpg" alt="Ram 1500 TRX SRT на грунте"></div><div class="frame night"><img fetchpriority="low" decoding="async" data-photo="media/season/limited.jpg" alt="Ram 1500 Limited Night Edition на городской улице"></div><div class="frame ford"><img fetchpriority="low" decoding="async" data-photo="media/season/raptor.jpg" alt="Ford F-150 Raptor R в пустыне, вид спереди в три четверти"></div></div>
+<section id="garage" aria-label="Выбор пикапа" data-initial inert>
+<div id="photo">
+ <div class="frame on"><img fetchpriority="low" decoding="async" data-photo="media/season/trx.jpg" alt="Ram 1500 TRX SRT на грунте"></div>
+ <div class="frame night"><img fetchpriority="low" decoding="async" data-photo="media/season/limited.jpg" alt="Ram 1500 Limited Night Edition на городской улице"></div>
+ <div class="frame ford"><img fetchpriority="low" decoding="async" data-photo="media/season/raptor.jpg" alt="Ford F-150 Raptor R в пустыне, вид спереди в три четверти"></div>
+</div>
 <div id="deck"><div><a href="#cover">↑ Обложка</a><button id="tones" aria-pressed="false">Звук мотора</button></div><a href="catalog.html">Все модели ↗</a></div>
 <div id="choices" aria-label="Модели"><button><span class="serial">01</span>TRX SRT</button><button><span class="serial">02</span>Limited</button><button><span class="serial">03</span>Raptor R</button></div>
 <div id="panel"><div aria-live="polite"><div id="brand"></div><h2 id="name"></h2><p id="spec"></p></div><div id="act"><a id="details">О модели ↗</a><a href="#cost" class="next" id="pricing">Сколько стоит <span>↓</span></a></div></div>
@@ -949,10 +958,10 @@ html.ready:has(:focus-visible){scroll-behavior:auto}
 <style>#cover:after,.controls,.place,#menu,.skip,#garage,#estimate,nav a[href="#models"],nav a[href="#cost"],footer .next,.pick-price{display:none}#fallback{display:block;position:absolute;z-index:20;bottom:4vh;right:var(--pad);background:#ff884a;color:#111;padding:15px 18px}#opening>footer{padding-bottom:16vh}</style>
 <a id="fallback" href="catalog.html">Открыть каталог пикапов ↗</a>
 </noscript>
-<script src="assets/js/estimate.js"></script>
-<script src="assets/js/cover-media.js"></script>
-<script src="assets/js/index.js"></script>
-<script src="assets/js/duel-sounds.js"></script>
-<script src="assets/js/home-journal.js"></script>
+<script defer src="assets/js/estimate.js"></script>
+<script defer src="assets/js/cover-media.js"></script>
+<script defer src="assets/js/index.js?v=d9bfc1ec37f6"></script>
+<script defer src="assets/js/duel-sounds.js"></script>
+<script defer src="assets/js/home-journal.js"></script>
 </body>
 </html>
