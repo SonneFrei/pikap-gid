@@ -379,7 +379,7 @@ document.addEventListener('keydown',e=>{
  if(document.querySelector("dialog[open]")||garage.inert||e.altKey||e.metaKey||e.ctrlKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
  e.preventDefault();selectCar((active+(e.key==='ArrowRight'?1:2))%3);buttons[active].focus({preventScroll:true})
 });
-garage.ontouchstart=e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY};
+garage.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY},{passive:true});
 garage.ontouchend=e=>{let dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>50&&Math.abs(dx)>1.6*Math.abs(e.changedTouches[0].clientY-startY)){e.preventDefault();selectCar((active+(dx<0?1:2))%3)}};
 
 selectCar(0,false);
@@ -443,7 +443,7 @@ document.addEventListener('click',e=>{
 window.addEventListener('pagehide',()=>{
  saveInputs();
  // Сохраняем позицию именно этой записи истории, без суммы и других полей.
- try{history.replaceState({...history.state,homeY:scrollY},'')}catch{}
+ try{history.replaceState({...history.state,homeY:scrollY,homePace:by('cover').dataset.scroll},'')}catch{}
 });
 
 const requestedCar=fromHistory&&savedCar?savedCar:qs.get('car')||savedCar;
@@ -781,90 +781,205 @@ function bindSheet(){
   sleeve.dataset.n=active;
   shutter.style.setProperty('--seam',fleet[active].tone);
  }
- origin=null;queueDraw();
+ bounds=origin=null;queueDraw();
 }
 function queueDraw(){if(!schedule)schedule=requestAnimationFrame(draw)}
 const aboutLink=by('about-link'),issueLink=by('issue-link'),issueSection=by('issue'),story=by('story');
-let currentChapter,finishedCover=false;
+// Высота двух переходов зависит от жеста. Саму страницу всегда прокручивает браузер.
+// Меняем расстояние только в начале обложки или на первой остановке, до поворота створки.
+const cover=by('cover'),coarse=matchMedia('(pointer:coarse)');
+const flatScreen=matchMedia('(min-width:500px) and (max-height:590px), (min-width:901px) and (max-height:670px)');
+const savedPace=fromHistory&&history.state?.homePace;
+if(coarse.matches)cover.dataset.scroll='touch';
+else if(['pad','turn','touch'].includes(savedPace))cover.dataset.scroll=savedPace;
+// При перезагрузке браузер может сохранить запись истории ещё до pagehide.
+function rememberPace(){
+ const homePace=cover.dataset.scroll;
+ if(history.state?.homePace!==homePace){
+  try{history.replaceState({...history.state,homePace},'')}catch{}
+ }
+}
+let lastStop=models.offsetTop,lastEnd=costMark.offsetTop,bounds;
+let position,lastPaint=0,gestureUntil=0,previousWheel=0,previousStep=0;
+function choosePace(mode){
+ if(reduced.matches||(cover.dataset.scroll||'')===mode)return;
+ if(Math.min(recentY,scrollY)>lastStop*.15){
+  if(cover.dataset.scroll||mode!=='pad'||Math.abs(scrollY-lastStop)>lastStop*.09)return;
+  mode='turn';
+ }
+ if(mode)cover.dataset.scroll=mode;
+ else delete cover.dataset.scroll;
+ rememberPace();
+ lastStop=models.offsetTop;lastEnd=costMark.offsetTop;
+ bounds=origin=null;finishedCover=false;
+}
+function onWheel(e){
+ if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;
+ haltRide();
+ const step=Math.abs(e.deltaY),now=performance.now();
+ // Мелкие смещения, наклон и меняющийся частый шаг характерны для трекпада.
+ // Целые повторяющиеся щелчки колеса и прокрутка строками сохраняют старый темп.
+ const pulse=previousWheel>0&&now-previousWheel<60;
+ const detent=step>=99&&[100,120].some(click=>Math.abs(step-click*Math.round(step/click))<.1);
+ const precision=e.deltaMode===0&&!detent&&
+  (step<32||e.deltaX!==0||pulse&&Math.abs(previousStep-step)>.1);
+ previousWheel=now;previousStep=step;
+ if(precision)choosePace('pad');
+ else if(!pulse)choosePace('');
+ gestureUntil=cover.dataset.scroll?now+200:0;
+}
+addEventListener('touchmove',()=>{gestureUntil=performance.now()+250},{passive:true});
+
+// Только визуальные слои немного сглаживают инерцию. Якоря, клавиши и история точны сразу.
+function progressAt(y,stop,limit){
+ const target=unit(y/stop)+unit((y-stop)/(limit-stop));
+ const now=performance.now(),dt=Math.min(32,Math.max(0,now-lastPaint));
+ lastPaint=now;
+ if(reduced.matches)return Math.round(target);
+ if(position==null||ride||now>gestureUntil||!cover.dataset.scroll||y>limit+innerHeight*.45)return target;
+ const touch=cover.dataset.scroll==='touch',delta=target-position;
+ if(Math.abs(delta)<.0006)return target;
+ // Скорость в долях перехода за миллисекунду одинакова для 60 и 120 Гц.
+ const step=Math.min(Math.abs(delta)*(1-Math.exp(-dt/(touch?52:68))),dt/(touch?395:480));
+ gestureUntil=now+250;
+ queueDraw();
+ return position+Math.sign(delta)*step;
+}
+function measureCover(){
+ const w=main.clientWidth,h=main.clientHeight,mobile=innerWidth<=900,flat=flatScreen.matches;
+ const page=layer.page;
+ return {w,h,mobile,flat,stacked:mobile&&!flat&&!!cover.dataset.scroll,
+  endX:strip.offsetLeft,endY:strip.offsetTop,endW:strip.offsetWidth,endH:strip.offsetHeight,
+  startY:stage.offsetTop,startH:stage.offsetHeight,
+  box:{x:0,y:sheet.offsetTop,w:mobile?w:page.offsetLeft,h:mobile?page.offsetTop:page.offsetHeight}};
+}
+function inert(node,value){if(node.inert!==value)node.inert=value}
+
+let currentChapter,finishedCover=false,rolling=false;
 function draw(){
  schedule=0;
- const stop=models.offsetTop,limit=costMark.offsetTop;
- const line=head.offsetHeight+4;
- const chapter=issueSection.getBoundingClientRect().top<=line ? issueLink :
-   story.getBoundingClientRect().top<=line ? aboutLink : null;
+ const stop=lastStop,limit=lastEnd,y=scrollY;
+ recentY=y;
+ let chapter=null;
+ if(y>=limit){
+  const line=head.offsetHeight+4;
+  chapter=issueSection.getBoundingClientRect().top<=line ? issueLink :
+    story.getBoundingClientRect().top<=line ? aboutLink : null;
+ }
  if(chapter!==currentChapter){
-   currentChapter?.removeAttribute('aria-current');
-   chapter?.setAttribute('aria-current','location');
-   currentChapter=chapter;
+  currentChapter?.removeAttribute('aria-current');
+  chapter?.setAttribute('aria-current','location');
+  currentChapter=chapter;
  }
- if(stop===lastStop&&limit===lastEnd)recentY=scrollY;
- // За сметой шапка продолжает следить за разделом, а створки стоят на месте.
- if(finishedCover&&scrollY>=limit&&!keyDestination)return;
- finishedCover=scrollY>=limit;
- if(scrollY>0&&scrollY<limit+innerHeight){
-  photo.querySelectorAll('img[data-photo]').forEach(fetchPhoto);
- }
- if(scrollY>stop*.24)fetchPhoto(layer.pan.querySelector('img'));
- let p=unit(scrollY/stop),next=unit((scrollY-stop)/(limit-stop));
- if(reduced.matches){p=+(p>=.5);next=+(next>=.5)}
- const u=unit((next-.115)/.83);
- const mobile=innerWidth<=900,flat=matchMedia('(min-width:500px) and (max-height:590px), (min-width:901px) and (max-height:670px)').matches,w=main.clientWidth,h=main.clientHeight;
- const endX=strip.offsetLeft,endY=strip.offsetTop,endW=strip.offsetWidth,endH=strip.offsetHeight;
+ if(finishedCover&&y>=limit&&!keyDestination)return;
+ position=progressAt(y,stop,limit);
+ finishedCover=position===2&&y>=limit;
+ const p=unit(position),next=unit(position-1);
  const {plate,pan,title,back,page,content}=layer;
- const box={x:0,y:sheet.offsetTop,w:mobile?w:page.offsetLeft,h:mobile?page.offsetTop:page.offsetHeight};
- const crop=curve(p,.16,.82),show=curve(p,.07,.51),textIn=curve(p,.43,.85);
+ const {mobile,flat,stacked,w,h,endX,endY,endW,endH,startY,startH,box}=bounds??=measureCover();
+ const fluid=!!cover.dataset.scroll&&!reduced.matches;
+ const crop=curve(p,fluid?.10:.16,fluid?.76:.82),show=fluid?curve(p,.12,.45):curve(p,.07,.51);
+ const textIn=fluid?curve(p,stacked?.31:.48,.76):curve(p,.43,.85);
+ const u=fluid?unit((next-.13)/.74):unit((next-.115)/.83);
  const inMotion=u>0&&u<1;
- // Первые два кадра сохраняют пропорции исходной обложки.
- const scenery=1-curve(u,.03,.29);
- rect(photo,blend(0,endX,crop),blend(stage.offsetTop,endY,crop),blend(w,endW,crop),blend(stage.offsetHeight,endH,crop));
- garage.inert=p<.45||u>.095;
- main.inert=u>.095;
- foot.inert=stage.inert=p>=.45;
+ if(inMotion&&!origin){
+  // У колеса сохраняем точную ширину створки. При прыжке через раздел её место задаёт кнопка.
+  const current=!fluid&&photo.offsetWidth===endW?photo.children[active]:buttons[active];
+  origin={x:endX+current.offsetLeft,y:endY+current.offsetTop,w:current.offsetWidth,h:current.offsetHeight};
+ }
+ if(y>0&&y<limit+innerHeight)photo.querySelectorAll('img[data-photo]').forEach(fetchPhoto);
+ if(y>stop*.24)fetchPhoto(pan.querySelector('img'));
+ if(rail.classList.contains('stacked')!==stacked){
+  rail.classList.toggle('stacked',stacked);
+  shutter.style.transform=shutter.style.clipPath=snapshot.style.width='';
+  plate.style.width=plate.style.height=pan.style.width=pan.style.height='';
+ }
+ if(stacked){
+  // Все три кадра уже свёрстаны в своём конечном размере. Масштаб общий, без растяжения.
+  rect(photo,endX,endY,endW,endH);
+  const zoom=Math.min(1.32,Math.max(w/endW,startH/endH));
+  const dx=((w-endW*zoom)/2-endX)*(1-crop),dy=(startY+(startH-endH*zoom)/2-endY)*(1-crop);
+  photo.style.transform=crop===1?'':'translate3d('+px(dx)+','+px(dy)+',0) scale('+blend(zoom,1,crop)+')';
+ }else{
+  photo.style.transform='';
+  rect(photo,blend(0,endX,crop),blend(startY,endY,crop),blend(w,endW,crop),blend(startH,endH,crop));
+ }
+ inert(garage,p<.45||u>.095);
+ inert(main,u>.095);
+ inert(foot,p>=.45);inert(stage,p>=.45);
  shown(main,u<1);
- opacity(garage,show);opacity(photo,scenery);
- opacity(stage,1-curve(p,.30,.55));
- opacity(foot,1-curve(p,.12,.44));foot.style.transform='translateY('+px(-60*curve(p,0,.5))+')';
- for(const node of [info,strip,deck,audioBar])opacity(node,textIn*(1-curve(u,0,.19)));
- info.style.transform='translateY('+px(18*curve(u,0,.19))+')';
+ opacity(garage,show);opacity(photo,1-curve(u,.03,.29));
+ opacity(stage,1-(fluid?curve(p,.21,.46):curve(p,.30,.55)));
+ opacity(foot,1-curve(p,.12,fluid?.39:.44));foot.style.transform='translateY('+px(-60*curve(p,0,.5))+')';
+ const fade=stacked?curve(u,.03,.235):curve(u,0,.19);
+ opacity(info,(stacked?curve(p,.27,.69):textIn)*(1-fade));
+ for(const node of [strip,deck,audioBar])opacity(node,textIn*(1-fade));
+ info.style.transform='translateY('+px(18*fade)+')';
  head.style.backgroundColor=innerWidth<=760?'#101110':'rgba(16,17,16,'+curve(u,0,.42)+')';
- section.inert=u<.78;
+ // На телефоне верх сметы доступен раньше, чем откроются кнопки на фотографии.
+ inert(section,u<(stacked?.16:.78));
+ inert(plate,stacked&&u<.78);
+ inert(costFoot,stacked&&u<.78);
  shown(section,u>.01);
- // Выбранная створка раскрывается, сохраняя положение самой фотографии.
- if(inMotion){
-  if(!origin||u<.3){
-   const current=photo.children[active];
-   origin={x:endX+current.offsetLeft,y:endY+current.offsetTop,w:current.offsetWidth,h:current.offsetHeight};
+ if(rolling!==inMotion){
+  rolling=inMotion;
+  rail.classList.toggle('rolling',rolling);
+  if(!rolling){
+   origin=null;shown(shutter,false);
+   for(const node of [plate,page,pan,content,title,back,costFoot])node.removeAttribute('style');
   }
+ }
+ if(inMotion){
   const grow=curve(u,.02,.36),fold=curve(u,.40,.89),roll=curve(u,.35,.77);
   const wideH=mobile?Math.max(box.h,Math.min(w*.87,h*.50)):box.h;
-  const x=blend(origin.x,box.x,grow),y=blend(origin.y,box.y,grow);
+  const x=blend(origin.x,box.x,grow),top=blend(origin.y,box.y,grow);
   const width=blend(origin.w,blend(w,box.w,fold),grow);
   const height=blend(origin.h,blend(wideH,box.h,fold),grow);
-  rect(shutter,x,y,width,height);
   const zoom=flat?1:active===1?(mobile?1.27:1.38):active===2?(mobile?1.11:1.17):1;
-  snapshot.style.width=px(Math.max(width,blend(flat?.54*w:mobile?origin.w:.62*w,width,grow)));
-  snapshot.style.transform='scale('+blend(zoom,1+(zoom-1)*.55,grow)+')';
-  sleeve.style.transform='translateY('+(-100*roll)+'%)';
+  const scale=blend(zoom,1+(zoom-1)*.55,grow);
+  if(stacked){
+   // Двигаем окно над исходной фотографией, сохраняя её пропорции и фокус.
+   const fullH=Math.max(origin.h,wideH);
+   rect(shutter,0,0,w,fullH);
+   shutter.style.transform='translate3d('+px(x)+','+px(top)+',0)';
+   shutter.style.clipPath='inset(0 '+px(w-width)+' '+px(fullH-height)+' 0)';
+   const ratio=snapshot.naturalWidth/snapshot.naturalHeight||16/9;
+   const iw=Math.max(width,height*ratio),ih=iw/ratio;
+   const dx=(width-iw)*.5+width*(active===1?.34:.5)*(1-scale);
+   const dy=(height-ih)*[.56,.49,.51][active]+height*(active===1?.51:.5)*(1-scale);
+   snapshot.style.transform='translate3d('+px(dx)+','+px(fullH-height+dy)+',0) scale('+iw/w*scale+')';
+   sleeve.style.transform='translateY('+px(height*(1-roll)-fullH)+')';
+  }else{
+   rect(shutter,x,top,width,height);
+   snapshot.style.width=px(Math.max(width,blend(flat?.54*w:mobile?origin.w:.62*w,width,grow)));
+   snapshot.style.transform='scale('+scale+')';
+   sleeve.style.transform='translateY('+(-100*roll)+'%)';
+  }
   shown(shutter,roll<1);opacity(shutter,curve(u,0,.13));
   // Следующий ракурс разворачивается под первой фотографией. Снизу или справа входит смета.
   const spaceX=mobile?0:(w-box.w)*(1-fold),spaceY=mobile?(wideH-box.h)*(1-fold):0;
   const lift=mobile?Math.max(0,h-wideH-box.y)*(1-curve(u,.12,.42)):0;
-  pan.style.width=px(box.w+spaceX);pan.style.height=px(box.h+spaceY);
-  pan.style.transform='translateY('+(100*(1-roll))+'%)';
-  plate.style.width=px(box.w+spaceX);plate.style.height=px(box.h+spaceY);
-  page.style.transform='translate('+px(spaceX)+','+px(spaceY+lift)+')';
-  opacity(plate,curve(u,.27,.35));opacity(page,curve(u,.18,.4));
-  const print=mobile?curve(u,.17,.41):curve(u,.49,.83);
+  // Счёт поднимается снизу непрозрачным. При скрытии панелей Safari его край остаётся за экраном.
+  const offset=stacked?'translateY(calc('+px(spaceY)+' + (100lvh - '+px(wideH+box.y)+') * '+(1-curve(u,0,.32))+'))':
+   'translate('+px(spaceX)+','+px(spaceY+lift)+')';
+  if(stacked){
+   pan.style.transform='translateY('+px((box.h+spaceY)*(1-roll))+') scale('+(1+spaceY/box.h)+')';
+  }else{
+   pan.style.width=px(box.w+spaceX);pan.style.height=px(box.h+spaceY);
+   pan.style.transform='translateY('+(100*(1-roll))+'%)';
+   plate.style.width=px(box.w+spaceX);plate.style.height=px(box.h+spaceY);
+  }
+  page.style.transform=offset;
+  opacity(plate,curve(u,.27,.35));opacity(page,stacked?1:curve(u,.18,.4));
+  const print=stacked?1:mobile?curve(u,.17,.41):curve(u,.49,.83);
   opacity(content,print);content.style.transform='translate('+px(-spaceX*.64)+','+px((1-print)*25)+')';
   const reveal=curve(u,.61,.92);
   opacity(title,reveal);title.style.transform='translateY('+px((1-reveal)*20)+')';
   opacity(back,reveal);opacity(costFoot,curve(u,.55,.9));
-  costFoot.style.transform='translateY('+px(spaceY+lift)+')';
- }else{
-  origin=null;shown(shutter,false);
-  for(const node of [plate,page,pan,content,title,back,costFoot])node.removeAttribute('style');
+  costFoot.style.transform=stacked?offset:'translateY('+px(spaceY+lift)+')';
  }
- scrollVolume=1-curve(p,0,.55);mix();
+ const volume=1-curve(p,0,.55);
+ if(scrollVolume!==volume){scrollVolume=volume;mix()}
  if(p>=.56&&!parked){
   parked=true;startTicket++;resumeFilm=!road.paused;clearTimeout(timer);road.pause();film.pause();refreshSound();
   if(enabled&&policy==='on'&&!live&&!garage.inert&&scrollY<stop+120)cue();
@@ -882,13 +997,22 @@ function draw(){
 // или переход по истории сразу передают управление обратно браузеру.
 let ride=0;
 function haltRide(){
+ gestureUntil=0;
  if(ride)cancelAnimationFrame(ride);
  ride=0;keyDestination=null;
 }
-for(const event of ['wheel','touchstart','pointerdown','keydown','pagehide']){
+addEventListener('wheel',onWheel,{passive:true,capture:true});
+addEventListener('touchstart',()=>{
+ haltRide();
+ choosePace('touch');
+ gestureUntil=performance.now()+250;
+},{passive:true,capture:true});
+for(const event of ['pointerdown','keydown','pagehide']){
  addEventListener(event,haltRide,{passive:true,capture:true});
 }
-addEventListener('popstate',()=>{if(ride)haltRide()});
+// Переход по якорю тоже вызывает popstate. До передачи фокуса сохраняем цель клавиатуры.
+addEventListener('popstate',()=>{if(ride)haltRide();else gestureUntil=0});
+addEventListener('hashchange',()=>{gestureUntil=0;rememberPace()});
 function travelTo(target,duration){
  const start=scrollY, end=target.offsetTop;
  const t0=performance.now();
@@ -918,17 +1042,22 @@ document.addEventListener('click',e=>{
  keyDestination=e.detail===0?link.hash.slice(1):null;
  if(!reduced.matches&&(link.id==='pricing'||link.classList.contains('back'))){
   if(location.hash!==link.hash){
-   try{history.pushState(null,'',link.hash)}catch{return}
+   try{history.pushState({homePace:cover.dataset.scroll},'',link.hash)}catch{return}
   }
   e.preventDefault();
   travelTo(by(link.hash.slice(1)),link.id==='pricing'?1080:850);
  }else if(keyDestination)queueDraw();
 });
 addEventListener('spreadchange',bindSheet);
-addEventListener('scroll',()=>{if(!ride)queueDraw()},{passive:true});
-let lastStop=models.offsetTop,lastEnd=costMark.offsetTop;
+addEventListener('scroll',()=>{
+ if(ride)return;
+ const now=performance.now();
+ if(now<gestureUntil)gestureUntil=now+250;
+ queueDraw();
+},{passive:true});
 function reframe(){
  finishedCover=false;
+ bounds=null;
  const stop=models.offsetTop,limit=costMark.offsetTop;
  // При повороте устройства сохраняем раздел и положение внутри него.
  if(lastEnd!==limit&&lastStop){
@@ -940,15 +1069,22 @@ function reframe(){
  lastStop=stop;lastEnd=limit;origin=null;queueDraw();
 }
 addEventListener('resize',reframe);
+const sizeWatcher=new ResizeObserver(()=>{
+ bounds=origin=null;
+ queueDraw();
+});
+for(const node of [main,strip,sheet,...buttons])sizeWatcher.observe(node);
 reduced.addEventListener('change',reframe);
 addEventListener('load',()=>{
+ bounds=null;
  if(!fromHistory&&homeSections.includes(location.hash))by(location.hash.slice(1)).scrollIntoView({behavior:'instant'});
  draw();requestAnimationFrame(()=>document.documentElement.classList.add('ready'));
 });
-// После возврата WebKit иногда сбрасывает уже восстановленную позицию на ноль.
-// Перехватываем только такой сброс при открытии, до первого действия читателя.
-if(fromHistory&&homeSections.includes(location.hash)){
- const hash=location.hash,previous=history.state?.homeY;
+// WebKit иногда сбрасывает позицию на ноль и при перезагрузке после обычного свайпа.
+// Без якоря используем только сохранённую позицию этой записи, до первого действия читателя.
+const previousHomeY=history.state?.homeY;
+if(fromHistory&&(homeSections.includes(location.hash)||(!location.hash&&Number.isFinite(previousHomeY)&&previousHomeY>0))){
+ const hash=location.hash,previous=previousHomeY;
  const input=new AbortController();
  const quit=()=>input.abort();
  for(const name of ['wheel','touchstart','pointerdown','keydown','pagehide','hashchange']){

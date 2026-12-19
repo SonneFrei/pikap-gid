@@ -392,6 +392,12 @@ html{scroll-behavior:auto}
 #estimate #distance{line-height:1.25}
 /* Одна непрерывная сцена. Отметки разделов используют обычную прокрутку. */
 #cover{position:relative;--approach:84svh;--turn:100svh;--head:clamp(70px,10svh,96px)}
+/* Больше места под жест с инерцией. У колеса прежние расстояния. */
+@media(prefers-reduced-motion:no-preference){
+ #cover[data-scroll=touch]{--approach:110svh;--turn:114svh}
+ #cover[data-scroll=pad]{--approach:154svh}
+ #cover[data-scroll=pad],#cover[data-scroll=turn]{--turn:146svh}
+}
 #models{top:var(--approach)}
 #cost{top:calc(var(--approach) + var(--turn))}
 #cover:after{content:'';display:block;height:calc(var(--approach) + var(--turn))}
@@ -504,6 +510,13 @@ header .place,#menu{min-width:44px;justify-content:center}
 @media(max-width:1050px){.spread{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}}
 @media(max-width:900px){.spread{grid-template-columns:minmax(0,1fr)}}
 #shutter{pointer-events:none}
+/* Во время вертикального жеста движутся слои с готовыми размерами. */
+#cover[data-scroll] #photo{contain:layout paint;transform-origin:0 0}
+#track.stacked #shutter .moving img{
+ inset:0 auto auto 0;width:100%;height:auto;translate:none;transform-origin:0 0
+}
+#track.stacked.rolling .plate{overflow:visible}
+#track.stacked.rolling .pan{transform-origin:50% 0}
 #estimate .running{position:relative;padding-top:clamp(16px,2.6svh,40px)}
 #estimate .periods{position:absolute;left:0;top:calc(2.6svh + 1.6em);gap:16px}
 #estimate .periods button{font-size:clamp(14px,1.08vw,18px);min-height:44px}
