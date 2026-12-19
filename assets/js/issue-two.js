@@ -32,6 +32,25 @@
   const movie=one('video',listen),sound=one('#drive audio');
   const caption=one('#film-status'),text=one('.sound-label span',listen);
   let medium=movie,waitTimer,waitingAt=null;
+  function compactFilm(){
+   if(!window.poltonnyCover||location.protocol==='file:')return false;
+   const lead=one('img.lead-photo');
+   const sample=performance.getEntriesByName(lead.currentSrc||lead.src,'resource').at(-1);
+   const downlink=navigator.connection?.downlink||0;
+   // Реальная загрузка фотографии точнее общей оценки браузера.
+   const measured=sample?.transferSize>0&&sample.encodedBodySize>0;
+   const slow=window.poltonnyCover.compact(lead)||(!measured&&downlink>0&&downlink<2.6)||
+    (sample&&!sample.encodedBodySize&&sample.responseEnd-sample.responseStart>1500);
+   // При возврате из журнала WebKit может отдать фото из кеша без данных о сети.
+   // В этой вкладке ненадолго сохраняем только срок действия слабого сигнала.
+   const key='pt:issue2:lightUntil';
+   try{
+    if(slow)sessionStorage.setItem(key,String(Date.now()+5*60*1000));
+    else if(downlink>0||measured)sessionStorage.removeItem(key);
+    else return Number(sessionStorage.getItem(key))>Date.now();
+   }catch{}
+   return Boolean(slow);
+  }
   function pending(el){
    clearTimeout(waitTimer);
    waitingAt=el.currentTime;
@@ -87,8 +106,7 @@
     // Как на обложке, оцениваем соединение по фотографии без отдельного запроса.
     // Вызов play остаётся внутри нажатия для запуска со звуком на телефонах.
     const light=movie.dataset.light;
-    const compact=light&&window.poltonnyCover?.compact(one('img.lead-photo'));
-    movie.src=compact?light:movie.dataset.file;
+    movie.src=light&&compactFilm()?light:movie.dataset.file;
    }else if(el.error)el.load();
    label(true);
    pending(el);
@@ -281,7 +299,18 @@
   const sides=cabin?Object.fromEntries(['front','left','right','back','top','bottom'].map(side=>[side,imageAt('cube-'+side+'.jpg')])):null;
   const frames=cabin?Object.values(sides):Array.from({length:18},(_,i)=>imageAt('turn-'+String(i+1).padStart(2,'0')+'.webp'));
   try{
-   await Promise.all(frames.map(img=>img.decode()));
+   const decoded=await Promise.allSettled(frames.map(img=>img.decode()));
+   const missed=frames.filter((img,i)=>decoded[i].status==='rejected');
+   if(missed.length){
+    // Один обрыв не должен требовать повторной загрузки остальных ракурсов.
+    if(missed.length>2||navigator.onLine===false)throw Error('Ракурсы недоступны');
+    await Promise.all(missed.map(img=>{
+     const src=img.getAttribute('src');
+     img.removeAttribute('src');
+     img.src=src;
+     return img.decode();
+    }));
+   }
   }catch{
    const note=one('.viewer-error',viewer.parentElement);
    note.textContent='Часть ракурсов не загрузилась. Оставили фотографию. Чтобы повторить, обнови страницу.';
