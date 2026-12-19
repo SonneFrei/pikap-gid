@@ -31,9 +31,18 @@
  if(listen){
   const movie=one('video',listen),sound=one('#drive audio');
   const caption=one('#film-status'),text=one('.sound-label span',listen);
-  let medium=movie;
+  let medium=movie,waitTimer,waitingAt=null;
+  function pending(el){
+   clearTimeout(waitTimer);
+   waitingAt=el.currentTime;
+   waitTimer=setTimeout(()=>{
+    if(el===medium&&!el.paused&&!el.ended&&el.currentTime===waitingAt)text.textContent='Загрузка…';
+   },400);
+  }
   const note=msg=>{caption.hidden=!msg;caption.textContent=msg};
   function label(playing){
+   clearTimeout(waitTimer);
+   waitingAt=null;
    listen.setAttribute('aria-pressed',String(playing));
    text.textContent=playing?'Пауза':medium.currentTime>0&&!medium.ended?'Продолжить':medium===movie?'Включить HEMI':'Слушать HEMI';
   }
@@ -52,10 +61,15 @@
    }else note('Не удалось включить звук. Попробуй ещё раз.');
   }
   for(const el of [movie,sound]){
+   el.addEventListener('waiting',()=>{if(el===medium&&!el.paused)pending(el)});
+   el.addEventListener('timeupdate',()=>{
+    if(el===medium&&waitingAt!==null&&!el.paused&&!el.ended&&el.currentTime!==waitingAt)label(true);
+   });
    el.addEventListener('playing',()=>{
     if(el!==medium||el.paused)return;
     listen.classList.toggle('show',el===movie);
-    label(true);
+    // WebKit может сообщить playing до начала движения в кадре.
+    if(el.currentTime!==waitingAt)label(true);
    });
    el.addEventListener('pause',()=>{if(el===medium)label(false)});
    el.addEventListener('ended',()=>{
@@ -69,9 +83,15 @@
    const el=medium;
    if(!el.paused)return pause();
    note('');
-   if(el===movie&&!movie.hasAttribute('src'))movie.src=movie.dataset.file;
-   else if(el.error)el.load();
+   if(el===movie&&!movie.hasAttribute('src')){
+    // Как на обложке, оцениваем соединение по фотографии без отдельного запроса.
+    // Вызов play остаётся внутри нажатия для запуска со звуком на телефонах.
+    const light=movie.dataset.light;
+    const compact=light&&window.poltonnyCover?.compact(one('img.lead-photo'));
+    movie.src=compact?light:movie.dataset.file;
+   }else if(el.error)el.load();
    label(true);
+   pending(el);
    el.play().catch(e=>{if(e.name!=='AbortError')fail(el)});
   });
   addEventListener('pagehide',pause);
