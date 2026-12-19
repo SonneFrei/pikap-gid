@@ -35,20 +35,42 @@
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/css/navigation.css">
 <link rel="stylesheet" href="assets/css/issue-two.css">
+<link rel="stylesheet" href="assets/css/denali.css">
 <script defer src="assets/js/navigation.js"></script>
+<script defer src="assets/js/cover-media.js"></script>
 <script defer src="assets/js/issue-two.js"></script>
+<script defer src="assets/js/denali.js"></script>
 </head>
 <body class="issue-two denali" id="top">
 <header class="pt-head"><div class="pt-row"><a href="index.html?return=1">Полтонны</a><a href="journal.html?issue=02">Выпуск 02</a><a href="catalog.html">Модели</a></div></header>
 <main id="content" tabindex="-1">
  <article>
   <header class="hero">
-   <img class="lead-photo" src="media/denali/coast.jpg" fetchpriority="high" alt="GMC Sierra 1500 Denali Ultimate везёт серебристый прицеп по дороге у воды">
+   <div class="drive-scene">
+    <img class="lead-photo" src="media/denali/mountains.jpg" width="1440" height="810" fetchpriority="high" alt="Тёмный GMC Sierra 1500 Denali Ultimate на горном перевале. Съёмка модели 2022 года.">
+    <video id="pass" muted loop playsinline preload="none" data-file="media/denali/mountains.mp4" data-light="media/denali/mountains-light.mp4" aria-hidden="true"></video>
+    <video id="behind-wheel" playsinline preload="none" data-file="media/denali/v8-cabin.mp4" data-light="media/denali/v8-cabin-light.mp4" aria-label="За рулём Sierra Denali Ultimate 2026. При разгоне слышно, как V8 набирает обороты и стихает после переключения."></video>
+    <span class="drive-marker">В кадре · Ultimate 2022</span>
+   </div>
    <div class="hero-copy wrap">
     <div class="kicker"><a href="journal.html?issue=02">Выпуск 02</a><span>GMC Sierra 1500 · США, 2026</span></div>
     <h1>Denali <em>Ultimate</em></h1>
     <p>Снаружи тёмный хром. Внутри кожа цвета коньяка и горный рельеф на дереве. Под капотом 6,2 литра. Чем Ultimate отличается от привычной Denali?</p>
-    <nav class="chapters" aria-label="Главы материала"><a href="#outside">Кузов 360°</a><a href="#cabin">Салон 360°</a><a href="#drive">Техника</a><a href="#cost">Цена</a></nav>
+    <div class="drive-bar">
+     <nav class="chapters" aria-label="Главы материала"><a href="#outside">Кузов 360°</a><a href="#cabin">Салон 360°</a><a href="#drive">Техника</a><a href="#tailgate">MultiPro</a><a href="#cost">Цена</a></nav>
+     <div class="drive-controls" hidden>
+      <button type="button" class="drive-sound" aria-controls="behind-wheel" aria-pressed="false">
+       <span class="drive-disc" aria-hidden="true">
+        <svg class="wave" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 11v2m4.7-7v12m4.6-15v18M16 8v8m4.7-12v16m4.6-13v10M30 11v2"/></svg>
+        <svg class="back" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12H4m9-9-9 9 9 9"/></svg>
+       </span>
+       <span><b>Слушать V8</b><small>Из салона · 15 с</small></span>
+      </button>
+      <button class="drive-pause" type="button" aria-controls="pass" aria-label="Воспроизвести видео обложки"><i aria-hidden="true"></i></button>
+     </div>
+    </div>
+    <div class="drive-status note" role="status" hidden></div>
+    <noscript><a class="text-link" href="media/denali/v8-cabin.mp4">Слушать V8 из салона · 15 с</a></noscript>
    </div>
   </header>
   <div class="opener wrap">
@@ -178,16 +200,37 @@
    <div class="gate-spread">
     <div class="gate-photos">
      <figure id="bed">
-      <img src="media/denali/multipro.jpg" width="1280" height="640" loading="lazy" alt="Борт Sierra полностью опущен, внутренняя секция сложена">
-      <figcaption class="note">Видишь швы на опущенном борту? За ними вторая секция. GMC Sierra, 2026.</figcaption>
+      <div class="gate-scene">
+       <img src="media/denali/multipro.jpg" data-light="media/denali/multipro-small.webp" width="1280" height="640" loading="lazy" alt="Борт Sierra полностью опущен, внутренняя секция сложена">
+       <video id="show-bed" playsinline preload="none" data-file="media/denali/multipro-bed.mp4" data-light="media/denali/multipro-bed-light.mp4" aria-label="Опустить борт на GMC Sierra Denali Ultimate 2026. Слышны щелчки фиксаторов."></video>
+       <button type="button" class="gate-play" aria-controls="show-bed" hidden><i aria-hidden="true"></i><span>Опустить борт</span><small>4 с</small></button>
+      </div>
+      <noscript><a class="text-link" href="media/denali/multipro-bed.mp4">Опустить борт · видео</a></noscript>
+      <figcaption class="note">Основной борт опускается целиком. За швами видна вторая секция.
+       <span class="gate-credit"><span>Фото из каталога GMC 2026 года.</span><span>В кадре — Denali Ultimate 2026.</span></span>
+      </figcaption>
      </figure>
      <figure id="step">
-      <img src="media/denali/step.jpg" width="1440" height="810" loading="lazy" alt="Разложенная ступенька MultiPro на красной Sierra">
-      <figcaption class="note">Ступенька выдерживает до 375 фунтов, около 170 кг вместе с вещами в руках. Другая Sierra из <a href="https://www.gmc.com/gmc-life/smart-ways-to-use-sierra-multi-pro-tailgate" target="_blank" rel="noopener noreferrer">архива GMC</a>.</figcaption>
+      <div class="gate-scene">
+       <img src="media/denali/step.jpg" data-light="media/denali/step-small.webp" width="1440" height="810" loading="lazy" alt="Разложенная ступенька MultiPro на красной Sierra">
+       <video id="show-step" playsinline preload="none" data-file="media/denali/multipro-step.mp4" data-light="media/denali/multipro-step-light.mp4" aria-label="Разложить ступеньку на GMC Sierra Denali Ultimate 2026. Слышны щелчки фиксаторов."></video>
+       <button type="button" class="gate-play" aria-controls="show-step" hidden><i aria-hidden="true"></i><span>Разложить ступеньку</span><small>7 с</small></button>
+      </div>
+      <noscript><a class="text-link" href="media/denali/multipro-step.mp4">Разложить ступеньку · видео</a></noscript>
+      <figcaption class="note">Ступенька выдерживает до 375 фунтов, около 170 кг вместе с вещами в руках.
+       <span class="gate-credit"><span>На фото другая Sierra из <a href="https://www.gmc.com/gmc-life/smart-ways-to-use-sierra-multi-pro-tailgate" target="_blank" rel="noopener noreferrer">архива GMC</a>.</span><span>В кадре — Denali Ultimate 2026.</span></span>
+      </figcaption>
      </figure>
      <figure id="desk">
-      <img src="media/denali/table.jpg" width="1440" height="810" loading="lazy" alt="Рыбак раскладывает снасти на верхней секции борта Sierra">
-      <figcaption class="note">Большой борт закрыт. Из малого получилась полка для снастей. Другая Sierra из <a href="https://www.gmc.com/gmc-life/smart-ways-to-use-sierra-multi-pro-tailgate" target="_blank" rel="noopener noreferrer">архива GMC</a>.</figcaption>
+      <div class="gate-scene">
+       <img src="media/denali/table.jpg" data-light="media/denali/table-small.webp" width="1440" height="810" loading="lazy" alt="Рыбак раскладывает снасти на верхней секции борта Sierra">
+       <video id="show-desk" playsinline preload="none" data-file="media/denali/multipro-desk.mp4" data-light="media/denali/multipro-desk-light.mp4" aria-label="Открыть стол на GMC Sierra Denali Ultimate 2026. Слышны щелчки фиксаторов."></video>
+       <button type="button" class="gate-play" aria-controls="show-desk" hidden><i aria-hidden="true"></i><span>Открыть стол</span><small>7 с</small></button>
+      </div>
+      <noscript><a class="text-link" href="media/denali/multipro-desk.mp4">Открыть стол · видео</a></noscript>
+      <figcaption class="note">Большой борт закрыт. На малом можно разложить снасти.
+       <span class="gate-credit"><span>На фото другая Sierra из <a href="https://www.gmc.com/gmc-life/smart-ways-to-use-sierra-multi-pro-tailgate" target="_blank" rel="noopener noreferrer">архива GMC</a>.</span><span>В кадре — Denali Ultimate 2026.</span></span>
+      </figcaption>
      </figure>
     </div>
     <div class="gate-body">
@@ -259,12 +302,16 @@
    <details>
     <summary>Источники и оговорки</summary>
     <div class="footnotes">
-     <div><h2>Что мы проверили</h2><p>Основой обзора стал документ GM на Sierra 1500 Denali Ultimate 4WD Crew Cab Short Box. Цены и показатели EPA относятся к этому VIN. Особенности отделки, техника и виды на 360° взяты у GMC. Это разбор спецификации. Мы не проводили дорожный тест.</p><p>Сверено 19 декабря 2026 года. Заводские иллюстрации показывают модель и варианты отделки. Автомобили с указанными VIN мы не фотографировали.</p></div>
+     <div><h2>Что мы проверили</h2><p>Основой обзора стал документ GM на Sierra 1500 Denali Ultimate 4WD Crew Cab Short Box. Цены и показатели EPA относятся к этому VIN. Особенности отделки, техника и виды на 360° взяты у GMC. Это разбор спецификации. Мы не проводили дорожный тест.</p><p>На перевале снят Denali Ultimate 2022 года. Разгон из салона и работу MultiPro сняли Bros FOURR Speed на белой Sierra Denali Ultimate 2026 с бензиновым V8 объёмом 6,2 л. В этих фрагментах сохранён звук съёмки.</p><p>Сверено 19 декабря 2026 года. Заводские иллюстрации показывают модель и варианты отделки. Автомобили с указанными VIN мы не фотографировали.</p></div>
      <ul><li><a href="https://www.freedomchevydallas.com/api/vhcliaa/inventory/28443/window-sticker?dealerCode=309275&amp;make=GMC&amp;sv=MQBHAFQAVQBVAEgARQBMAFgAVABaADEAMQA0ADIAMAA3AA%3D%3D&amp;vehicleType=N" target="_blank" rel="noopener noreferrer">GM · наклейка 1GTUUHELXTZ114207, PDF у дилера</a></li>
       <li><a href="https://www.gmc.com/content/gmc/na/us/en/index/trucks/previous-year/sierra/1500/denali.html" target="_blank" rel="noopener noreferrer">GMC · Sierra 1500 Denali и Denali Ultimate 2026</a></li>
       <li><a href="https://www.gmc.com/gmc-life/truck-interiors" target="_blank" rel="noopener noreferrer">GMC · материалы и оформление салона</a></li>
       <li><a href="https://www.gmc.com/gmc-life/gmc-engines" target="_blank" rel="noopener noreferrer">GMC · мощность и момент бензиновых V8</a></li>
       <li><a href="https://www.gmc.com/support/vehicle/storage-doors-windows/operate-tailgate" target="_blank" rel="noopener noreferrer">GMC · как пользоваться бортом MultiPro</a></li>
+      <li><a href="https://www.youtube.com/watch?v=6P_2kDBgVB4&amp;t=307s" target="_blank" rel="noopener noreferrer">General Motors Videos · проезд Denali Ultimate 2022</a></li>
+      <li><a href="https://www.youtube.com/watch?v=wth9sE8UrEs&amp;t=294s" target="_blank" rel="noopener noreferrer">Bros FOURR Speed · разгон из салона, 4:54</a></li>
+      <li><a href="https://www.youtube.com/watch?v=wth9sE8UrEs&amp;t=93s" target="_blank" rel="noopener noreferrer">Bros FOURR Speed · MultiPro, с 1:33</a></li>
+      <li><a href="https://www.youtube.com/watch?v=Wljm3DIq3zE&amp;t=23s" target="_blank" rel="noopener noreferrer">Bros FOURR Speed · двигатель этой Sierra, 0:23</a></li>
       <li><a href="https://www.gmc.com/explore-gmc/technology/super-cruise" target="_blank" rel="noopener noreferrer">GMC · где доступен Super Cruise</a></li>
       <li><a href="https://static.nhtsa.gov/odi/rcl/2025/RCLRPT-25V274-8529.pdf" target="_blank" rel="noopener noreferrer">NHTSA · отчёт 25V274, PDF</a></li></ul>
     </div>

@@ -1,0 +1,124 @@
+/* Выпуск 02. На обложке два самостоятельных плана. Текст и навигация не
+   сдвигаются, когда загружается второй ролик или меняется источник. */
+.denali .hero{
+ --overlap:clamp(66px,6vw,100px);
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;
+ min-height:clamp(655px,100svh,1180px);padding:0 0 clamp(22px,3.6svh,46px);
+ background:var(--base)
+}
+.denali .hero:after{content:none}
+.drive-scene{position:relative;isolation:isolate;flex:1 0 auto;min-height:clamp(410px,32vw,710px);margin-bottom:calc(-1 * var(--overlap));overflow:hidden}
+.denali .hero .lead-photo,.drive-scene video{
+ position:absolute;inset:0;z-index:0;display:block;object-fit:cover;object-position:57% 69%;
+ width:100%;height:100%;pointer-events:none
+}
+.drive-scene #behind-wheel{object-position:39% 49%}
+.drive-scene:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(#080908e6,rgba(9,10,9,.48) 12%,transparent 29% 62%,#10111036 73%,#101110bc 88%,var(--base) 100%)
+}
+.drive-scene video,.gate-scene video{opacity:0;transition:opacity .58s var(--ease)}
+.drive-scene .in-frame,.gate-scene .in-frame{opacity:1}
+.drive-marker{
+ position:absolute;z-index:1;right:var(--edge);bottom:calc(var(--overlap) - 31px);
+ color:#eeeae1;font-size:clamp(12px,.93vw,15px);letter-spacing:.022em;text-shadow:0 1px 7px #080908
+}
+.denali .hero-copy{position:relative}
+.denali .hero h1{margin-top:10px}
+.drive-bar{
+ grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:22px;
+ margin-top:clamp(23px,2.5vw,46px);padding-top:clamp(15px,1.4vw,25px);border-top:1px solid var(--line)
+}
+.denali .chapters{margin:0;padding:0;border:0;gap:clamp(18px,2.85vw,54px)}
+.denali .chapters a{gap:clamp(7px,1.05vw,20px)}
+.drive-controls,.drive-sound{display:flex;align-items:center}
+.drive-controls{gap:clamp(16px,1.7vw,32px)}
+.drive-sound{gap:14px;text-align:left;line-height:1.18;min-width:172px}
+.drive-sound b{display:block;font-size:clamp(17px,1.25vw,21px);font-weight:600;letter-spacing:-.022em}
+.drive-sound small{display:block;margin-top:4px;color:var(--body);font-size:clamp(13px,.94vw,16px);font-weight:400;letter-spacing:.01em}
+.drive-disc,.drive-pause,.gate-play i{
+ display:grid;place-items:center;flex-shrink:0;border-radius:50%;transition:transform .36s var(--ease),background .32s,border-color .32s
+}
+.drive-disc,.gate-play i{width:clamp(50px,3.8vw,66px);aspect-ratio:1;background:var(--gold);color:#181511}
+.drive-disc svg{grid-area:1/1;width:53%;transition:opacity .28s}
+.drive-disc .back,.drive-sound[aria-pressed=true] .wave{opacity:0}
+.drive-sound[aria-pressed=true] .back{opacity:1}
+.drive-pause{width:44px;height:44px;border:1px solid #f6e5c25c}
+.drive-pause i,.gate-play i:before{content:"";width:0;height:0;margin-left:3px;border:solid transparent;border-width:7px 0 7px 11px;border-left-color:currentColor}
+.drive-pause.running i,.gate-play.running i:before{height:14px;width:11px;border:0 solid currentColor;border-inline-width:3px;margin-left:0}
+.drive-pause.loading i,.gate-play.loading i:before{
+ width:17px;height:17px;margin:0;border:2px solid currentColor;border-top-color:transparent;
+ border-radius:50%;animation:denali-loading .84s linear infinite
+}
+@keyframes denali-loading{to{transform:rotate(360deg)}}
+.drive-status{grid-column:1/-1;text-align:right}
+@media(hover:hover){
+ .drive-sound:hover .drive-disc,.gate-play:hover i{transform:scale(1.06);background:#f8dfb6}
+ .drive-pause:hover{border-color:var(--gold)}
+}
+
+/* Показываем механизм целиком, с руками оператора и нижним краем ступени. */
+.gate-scene{position:relative;isolation:isolate}
+.gate-photos .gate-scene img{aspect-ratio:16/9}
+.gate-scene video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;transition-duration:.28s}
+/* Оба текста занимают одну строку сетки. Высота зависит от более длинного. */
+.gate-credit{display:grid}
+.gate-credit>span{grid-area:1/1}
+.gate-credit>span:last-child{visibility:hidden}
+.gate-photos figure:has(video.in-frame) .gate-credit>span:first-child{visibility:hidden}
+.gate-photos figure:has(video.in-frame) .gate-credit>span:last-child{visibility:visible}
+.gate-play{
+ position:absolute;inset:0;z-index:1;width:100%;display:flex;gap:12px;align-items:flex-end;
+ padding:clamp(16px,1.8vw,36px);font-weight:600;font-size:clamp(16px,1.32vw,22px);
+ letter-spacing:-.017em;text-align:left;color:var(--ink);text-shadow:0 1px 6px #080908;
+}
+.gate-play:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 48%,#090a09c9);transition:opacity .28s}
+.gate-play:after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--gold);transform:scaleX(var(--progress,0));transform-origin:left}
+.gate-play span,.gate-play small{line-height:clamp(50px,3.8vw,66px)}
+.gate-play small{font-weight:400;font-size:.84em;letter-spacing:0}
+.gate-play.running:before{opacity:0}
+.gate-play.running i{background:#101110ad;color:var(--ink);transform:scale(.83);transform-origin:left bottom}
+.gate-play.running span,.gate-play.running small{opacity:0}
+.gate-play.running:focus-visible i,.gate-play.running:hover i{background:#101110e6}
+@media(max-aspect-ratio:1/1){
+ .denali .hero{justify-content:flex-start}
+ .drive-scene{max-height:103vw}
+ .denali .hero .lead-photo,.drive-scene #pass{object-position:var(--focus,74%) 69%}
+ .drive-scene #pass.tracking{transition:opacity .58s var(--ease),object-position .29s linear}
+}
+@media(max-width:1100px){
+ .drive-sound{min-width:159px}
+ .denali .chapters{gap:2.1vw}
+}
+@media(max-width:880px){
+ .denali .hero{--overlap:88px;min-height:clamp(690px,100svh,1100px);padding-bottom:22px}
+ .drive-scene{min-height:clamp(330px,61vw,485px)}
+ .denali .hero-copy{display:flex;flex-direction:column;align-items:stretch}
+ .drive-bar{display:contents}
+ .drive-controls{order:-1;justify-content:space-between;margin-bottom:19px}
+ .drive-marker{bottom:auto;top:clamp(90px,11.5svh,120px)}
+ .drive-scene:after{background:linear-gradient(#080908e6,#08090880 17%,transparent 35% 64%,#101110a1 81%,var(--base))}
+ .drive-status{order:-1;margin:0 0 12px;text-align:left}
+ .denali .hero p{margin-top:17px;max-width:53ch}
+ .denali .chapters{gap:8px;justify-content:space-between;margin-top:24px;border-top:1px solid var(--line);padding-top:7px}
+}
+@media(max-width:710px){
+ .denali .hero{--overlap:73px;min-height:min(100svh,calc(103vw + 363px));padding-bottom:16px}
+ .drive-scene{min-height:clamp(310px,87vw,437px)}
+ .denali .hero h1{font-size:12.3vw}
+ .drive-marker{top:77px;font-size:11px}
+ .drive-scene:after{background:linear-gradient(#080908e6,#0809088c 19%,transparent 37% 64%,#101110ad 81%,var(--base))}
+ .drive-disc,.gate-play i{width:46px}
+ .drive-controls{margin-bottom:11px}
+ .drive-sound{gap:11px}
+ .denali .chapters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 4vw;margin-top:20px;padding:0}
+ .denali .chapters a{grid-column:span 3;gap:3px}
+ .denali .chapters a:nth-child(n+3){grid-column:span 2}
+ .gate-play{gap:9px;padding:13px}
+ .gate-play span,.gate-play small{line-height:46px}
+ .gate-play.running i{transform:scale(.75)}
+}
+@media(max-width:374px){
+ .denali .chapters{column-gap:3vw}
+ .gate-play{font-size:15px}
+}

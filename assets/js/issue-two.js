@@ -162,6 +162,8 @@
    reset.disabled=!removed;
    tour.disabled=selected.length===1&&selected[0].id==='level';
   }
+  // Читатель мог уже снять Night Edition в сравнении. Цены из адреса не принимаем.
+  if(new URLSearchParams(location.search).get('night')==='0')one('#night',estimate).checked=false;
   inputs.forEach(i=>{i.disabled=false;i.addEventListener('change',bill)});
   for(const button of [reset,tour])button.addEventListener('click',()=>{
    inputs.forEach(i=>i.checked=button===reset||i.id==='level');
