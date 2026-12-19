@@ -10,6 +10,17 @@
     if(net?.saveData||['slow-2g','2g','3g'].includes(net?.effectiveType))return true;
     if(!image||location.protocol==='file:')return false;
     const entry=performance.getEntriesByName(image.currentSrc||image.src,'resource').at(-1);
+    // WebKit иногда не сообщает объём загруженного ленивого снимка.
+    // Берём лёгкую копию только при двух медленных загрузках обложки.
+    if(!net?.downlink && !entry?.transferSize && image.complete && image.naturalWidth){
+      const covers=$$('#drive img')
+        .map(photo=>performance.getEntriesByName(photo.currentSrc||photo.src,'resource').at(-1))
+        .filter(r=>r?.transferSize>0 && r.encodedBodySize>=24000 && r.responseStart>0);
+      return covers.length===2 && covers.every(r=>{
+        const elapsed=r.responseEnd-r.responseStart;
+        return elapsed>700 && r.encodedBodySize*8/elapsed<3500;
+      });
+    }
     if(entry?.transferSize===0&&image.complete&&image.naturalWidth)return false;
     if(window.poltonnyCover?.compact(image))return true;
     const ms=entry?.responseEnd-entry?.responseStart;
